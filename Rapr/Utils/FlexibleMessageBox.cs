@@ -285,7 +285,7 @@ namespace JR.Utils.GUI.Forms
                 this.button1 = new System.Windows.Forms.Button();
                 this.richTextBoxMessage = new System.Windows.Forms.RichTextBox();
                 this.FlexibleMessageBoxFormBindingSource = new System.Windows.Forms.BindingSource(this.components);
-                this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
+                this.tableLayoutPanel1 = new System.Windows.Forms.Panel();
                 this.pictureBoxForIcon = new System.Windows.Forms.PictureBox();
                 this.button2 = new System.Windows.Forms.Button();
                 this.button3 = new System.Windows.Forms.Button();
@@ -334,17 +334,11 @@ namespace JR.Utils.GUI.Forms
                 | System.Windows.Forms.AnchorStyles.Left)
                 | System.Windows.Forms.AnchorStyles.Right)));
                 this.tableLayoutPanel1.BackColor = System.Drawing.Color.White;
-                this.tableLayoutPanel1.AutoSize = true;
-                this.tableLayoutPanel1.ColumnCount = 2;
-                this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
-                this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-                this.tableLayoutPanel1.Controls.Add(this.pictureBoxForIcon, 0, 0);
-                this.tableLayoutPanel1.Controls.Add(this.richTextBoxMessage, 1, 0);
+                this.tableLayoutPanel1.Controls.Add(this.pictureBoxForIcon);
+                this.tableLayoutPanel1.Controls.Add(this.richTextBoxMessage);
                 this.tableLayoutPanel1.Padding = new Padding(4);
                 this.tableLayoutPanel1.Location = new System.Drawing.Point(0, 0);
                 this.tableLayoutPanel1.Name = "tableLayoutPanel1";
-                this.tableLayoutPanel1.RowCount = 1;
-                this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
                 this.tableLayoutPanel1.Size = new System.Drawing.Size(260, 59);
                 this.tableLayoutPanel1.TabIndex = 1;
                 // 
@@ -417,7 +411,7 @@ namespace JR.Utils.GUI.Forms
             private System.Windows.Forms.Button button1;
             private System.Windows.Forms.BindingSource FlexibleMessageBoxFormBindingSource;
             private System.Windows.Forms.RichTextBox richTextBoxMessage;
-            private System.Windows.Forms.TableLayoutPanel tableLayoutPanel1;
+            private System.Windows.Forms.Panel tableLayoutPanel1;
             private System.Windows.Forms.PictureBox pictureBoxForIcon;
             private System.Windows.Forms.Button button2;
             private System.Windows.Forms.Button button3;
@@ -674,7 +668,14 @@ namespace JR.Utils.GUI.Forms
                         btnGap,
                         footerBottomPadding,
                         outerPadding);
-                    LayoutContentArea(flexibleMessageBoxForm, buttonRowTop - footerTopPadding, exactTextHeight, dpiScale);
+                    LayoutContentArea(
+                        flexibleMessageBoxForm,
+                        buttonRowTop - footerTopPadding,
+                        measuredTextWidth,
+                        exactTextHeight,
+                        iconGap,
+                        outerPadding,
+                        dpiScale);
                 }
                 finally
                 {
@@ -691,28 +692,63 @@ namespace JR.Utils.GUI.Forms
                 return visibleButtons;
             }
 
-            private static void LayoutContentArea(FlexibleMessageBoxForm form, int panelBottom, int measuredTextHeight, float dpiScale)
+            private static void LayoutContentArea(
+                FlexibleMessageBoxForm form,
+                int panelBottom,
+                int measuredTextWidth,
+                int measuredTextHeight,
+                int iconGap,
+                int outerPadding,
+                float dpiScale)
             {
                 int panelHeight = Math.Max(0, panelBottom - form.tableLayoutPanel1.Top);
-                form.tableLayoutPanel1.AutoSize = false;
                 form.tableLayoutPanel1.Location = new Point(0, 0);
                 form.tableLayoutPanel1.Size = new Size(form.ClientSize.Width, panelHeight);
 
-                if (form.pictureBoxForIcon.Visible)
-                {
-                    form.pictureBoxForIcon.Anchor = AnchorStyles.None;
-                }
-
                 int minTextHeight = Scale(20, dpiScale);
-                int availableTextHeight = Math.Max(minTextHeight, panelHeight - form.tableLayoutPanel1.Padding.Vertical);
+                int availableTextHeight = Math.Max(minTextHeight, panelHeight - (2 * outerPadding));
+                bool hasIcon = form.pictureBoxForIcon.Visible;
+                int iconWidth = hasIcon ? form.pictureBoxForIcon.Width : 0;
+                int iconHeight = hasIcon ? form.pictureBoxForIcon.Height : 0;
+
                 if (measuredTextHeight <= availableTextHeight)
                 {
-                    form.richTextBoxMessage.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-                    form.richTextBoxMessage.Height = Math.Max(minTextHeight, measuredTextHeight);
+                    int textWidth = Math.Max(Scale(40, dpiScale), measuredTextWidth);
+                    int textHeight = Math.Max(minTextHeight, measuredTextHeight);
+                    int groupWidth = (hasIcon ? iconWidth + iconGap : 0) + textWidth;
+                    int groupHeight = Math.Max(iconHeight, textHeight);
+
+                    int groupLeft = Math.Max(outerPadding, (form.tableLayoutPanel1.Width - groupWidth) / 2);
+                    int groupTop = Math.Max(outerPadding, (panelHeight - groupHeight) / 2);
+
+                    if (hasIcon)
+                    {
+                        form.pictureBoxForIcon.Anchor = AnchorStyles.None;
+                        form.pictureBoxForIcon.Location = new Point(
+                            groupLeft,
+                            groupTop + ((groupHeight - iconHeight) / 2));
+                    }
+
+                    form.richTextBoxMessage.Anchor = AnchorStyles.None;
+                    form.richTextBoxMessage.Size = new Size(textWidth, textHeight);
+                    form.richTextBoxMessage.Location = new Point(
+                        groupLeft + (hasIcon ? iconWidth + iconGap : 0),
+                        groupTop + ((groupHeight - textHeight) / 2));
                 }
                 else
                 {
+                    int textLeft = outerPadding + (hasIcon ? iconWidth + iconGap : 0);
+                    int textWidth = Math.Max(Scale(80, dpiScale), form.tableLayoutPanel1.Width - textLeft - outerPadding);
+
+                    if (hasIcon)
+                    {
+                        form.pictureBoxForIcon.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+                        form.pictureBoxForIcon.Location = new Point(outerPadding, outerPadding);
+                    }
+
                     form.richTextBoxMessage.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+                    form.richTextBoxMessage.Location = new Point(textLeft, outerPadding);
+                    form.richTextBoxMessage.Size = new Size(textWidth, availableTextHeight);
                 }
             }
 

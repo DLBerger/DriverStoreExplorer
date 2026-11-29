@@ -34,7 +34,8 @@ namespace Rapr
         private Color savedForeColor;
         private bool operationInProgress;
         private int progressGeneration;
-        private ToolStripButton btnStopExport;
+        private Button btnStopExport;
+        private object btnStopExportHost;
         private CancellationTokenSource exportCts;
         private ExportPauseController exportPauseController;
         private bool canPauseBetweenDrivers;
@@ -2239,23 +2240,50 @@ namespace Rapr
 
         private void SetupStatusStripStopButton()
         {
-            this.btnStopExport = new ToolStripButton
+            this.btnStopExport = new Button
             {
                 Name = "btnStopExport",
                 Text = Language.Button_Stop,
-                DisplayStyle = ToolStripItemDisplayStyle.Text,
+                AutoSize = true,
+                FlatStyle = FlatStyle.System,
+                UseVisualStyleBackColor = true,
+                Margin = new Padding(0),
                 Visible = false,
             };
             this.btnStopExport.Click += (sender, e) => this.RequestStopExport();
 
+            var host = new ToolStripControlHost(this.btnStopExport)
+            {
+                Name = "btnStopExportHost",
+                AutoSize = true,
+                Margin = new Padding(4, 0, 4, 0),
+                Visible = false,
+            };
+            this.btnStopExportHost = host;
+
             int progressIndex = this.statusStrip1.Items.IndexOf(this.toolStripProgressBar1);
             if (progressIndex >= 0)
             {
-                this.statusStrip1.Items.Insert(progressIndex + 1, this.btnStopExport);
+                this.statusStrip1.Items.Insert(progressIndex + 1, host);
             }
             else
             {
-                this.statusStrip1.Items.Add(this.btnStopExport);
+                this.statusStrip1.Items.Add(host);
+            }
+        }
+
+        private void SetStopButtonState(bool visible, bool enabled)
+        {
+            if (this.btnStopExport != null)
+            {
+                this.btnStopExport.Enabled = enabled;
+                this.btnStopExport.Visible = visible;
+            }
+
+            if (this.btnStopExportHost is ToolStripItem hostItem)
+            {
+                hostItem.Enabled = enabled;
+                hostItem.Visible = visible;
             }
         }
 
@@ -2281,22 +2309,14 @@ namespace Rapr
                 ? new ExportPauseController(this.ConfirmStopExportOnUiThread)
                 : null;
 
-            if (this.btnStopExport != null)
-            {
-                this.btnStopExport.Enabled = true;
-                this.btnStopExport.Visible = true;
-            }
+            this.SetStopButtonState(visible: true, enabled: true);
 
             return this.exportCts.Token;
         }
 
         private void EndExportCancellation()
         {
-            if (this.btnStopExport != null)
-            {
-                this.btnStopExport.Visible = false;
-                this.btnStopExport.Enabled = true;
-            }
+            this.SetStopButtonState(visible: false, enabled: true);
 
             this.canPauseBetweenDrivers = false;
             this.exportPauseController = null;
@@ -2319,10 +2339,7 @@ namespace Rapr
                 }
 
                 this.exportPauseController.RequestPause();
-                if (this.btnStopExport != null)
-                {
-                    this.btnStopExport.Enabled = false;
-                }
+                this.SetStopButtonState(visible: true, enabled: false);
 
                 return;
             }
@@ -2350,19 +2367,16 @@ namespace Rapr
                 if (result == DialogResult.Yes && this.exportCts != null && !this.exportCts.IsCancellationRequested)
                 {
                     this.exportCts.Cancel();
-                    if (this.btnStopExport != null)
-                    {
-                        this.btnStopExport.Enabled = false;
-                    }
+                    this.SetStopButtonState(visible: true, enabled: false);
 
                     this.progressGeneration++;
                     this.ShowStatus(Status.Warning, Language.Status_Export_Cancelling);
                     return true;
                 }
 
-                if (this.btnStopExport != null && this.exportCts != null && !this.exportCts.IsCancellationRequested)
+                if (this.exportCts != null && !this.exportCts.IsCancellationRequested)
                 {
-                    this.btnStopExport.Enabled = true;
+                    this.SetStopButtonState(visible: true, enabled: true);
                 }
 
                 return false;
