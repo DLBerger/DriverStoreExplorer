@@ -2161,6 +2161,7 @@ namespace Rapr
                     try
                     {
                         this.StartOperation();
+                        this.ShowStatus(Status.Normal, Language.Status_Exporting_All_Drivers);
 
                         bool result = await this.ExportAllDriversToPath(dialog.FileName).ConfigureAwait(true);
 
@@ -2190,6 +2191,11 @@ namespace Rapr
         {
             return await Task.Run(() =>
             {
+                if (!this.driverStore.SupportExportDriver)
+                {
+                    return this.driverStore.ExportAllDrivers(destinationPath);
+                }
+
                 var driverStoreEntries = this.driverStore.EnumeratePackages();
                 bool allSucceeded = true;
                 int totalCount = driverStoreEntries.Count;

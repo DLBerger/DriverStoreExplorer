@@ -247,6 +247,11 @@ namespace Rapr.Utils
         {
             try
             {
+                if (!Directory.Exists(destinationPath))
+                {
+                    Directory.CreateDirectory(destinationPath);
+                }
+
                 DismApi.Initialize(DismLogLevel.LogErrors);
 
                 try
@@ -283,6 +288,11 @@ namespace Rapr.Utils
                 return true;
             }
             catch (DismException ex)
+            {
+                Trace.TraceError(ex.ToString());
+                return false;
+            }
+            catch (Exception ex)
             {
                 Trace.TraceError(ex.ToString());
                 return false;

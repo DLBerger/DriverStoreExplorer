@@ -1406,6 +1406,25 @@ namespace Rapr.Tests
             });
         }
 
+        [TestMethod]
+        public void ExportAllDriversToPath_CallsExportAllDrivers_WhenExportDriverNotSupported()
+        {
+            WithOperationForm((form, list) =>
+            {
+                var mockStore = new DismExportTestDriverStore();
+                SetField(form, "driverStore", mockStore);
+
+                var task = (Task<bool>)typeof(DSEForm)
+                    .GetMethod("ExportAllDriversToPath", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(form, new object[] { @"C:\TestExportAll" });
+
+                bool result = task.GetAwaiter().GetResult();
+
+                Assert.IsTrue(result);
+                Assert.IsTrue(mockStore.ExportAllDriversCalled);
+            });
+        }
+
         private static DriverStoreEntry CreateDriver(string infName, int version)
         {
             return new DriverStoreEntry
@@ -1541,6 +1560,39 @@ namespace Rapr.Tests
             public bool ExportDriver(DriverStoreEntry entry, string destinationPath) => true;
 
             public bool ExportAllDrivers(string destinationPath) => throw new NotSupportedException();
+        }
+
+        private sealed class DismExportTestDriverStore : IDriverStore
+        {
+            public bool ExportAllDriversCalled { get; private set; }
+
+            public DriverStoreType Type => DriverStoreType.Online;
+
+            public string OfflineStoreLocation => null;
+
+            public bool SupportAddInstall => false;
+
+            public bool SupportForceDeletion => false;
+
+            public bool SupportDeviceNameColumn => true;
+
+            public bool SupportExportDriver => false;
+
+            public bool SupportExportAllDrivers => true;
+
+            public List<DriverStoreEntry> EnumeratePackages() => throw new NotSupportedException();
+
+            public bool DeleteDriver(DriverStoreEntry entry, bool forceDelete) => throw new NotSupportedException();
+
+            public AddDriverResult AddDriver(string path, bool install) => throw new NotSupportedException();
+
+            public bool ExportDriver(DriverStoreEntry entry, string destinationPath) => throw new NotSupportedException();
+
+            public bool ExportAllDrivers(string destinationPath)
+            {
+                this.ExportAllDriversCalled = true;
+                return true;
+            }
         }
     }
 }
