@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -279,6 +279,12 @@ Licencia:
   <data name="Dialog_Export_Filters" xml:space="preserve">
     <value>CSV súbory | *.csv</value>
   </data>
+  <data name="Status_Adding_Package" xml:space="preserve">
+    <value>Pridáva sa balík ovládača...</value>
+  </data>
+  <data name="Status_Deleting_Packages" xml:space="preserve">
+    <value>Odstraňujú sa balíky ovládača(ov)...</value>
+  </data>
   <data name="Message_Delete_Package" xml:space="preserve">
     <value>Odstránených {0} ({1}) z úložiska ovládačov.</value>
     <comment>{0} - Placeholder for inf package file
@@ -428,7 +434,12 @@ Licencia:
   <data name="Message_Export_Drivers_Success" xml:space="preserve">
     <value>Export balíkov ovládačov uspel.</value>
   </data>
-  
+  <data name="Status_Exporting_All_Drivers" xml:space="preserve">
+    <value>Exportovanie všetkých balíkov ovládačov...</value>
+  </data>
+  <data name="Status_Exporting_Drivers" xml:space="preserve">
+    <value>Exportovanie balíka(ov) ovládačov...</value>
+  </data>
   <data name="Button_Cancel" xml:space="preserve">
     <value>&amp;Zrušiť</value>
   </data>
@@ -484,7 +495,7 @@ Licencia:
     <value>Exportovať zoznam &amp;označených ovládačov</value>
   </data>
   <data name="Menu_Options_IncludeBootCritical" xml:space="preserve">
-    <value>Zahrnúť ovládače kritické pre štart do starých ovládačov</value>
+    <value>Zahrnúť ovládače kritické pre štart do starých a nepoužívaných ovládačov</value>
   </data>
   <data name="Dialog_Select_Offline_Store_Title" xml:space="preserve">
     <value>Vyberte adresár obsahujúci priečinok Windows (nie samotný priečinok Windows)</value>
@@ -511,4 +522,136 @@ Prosím vyberte koreňový adresár inštalácie alebo obrazu Windows (adresár 
   <data name="Update_Failed" xml:space="preserve">
     <value>(Aktualizácia zlyhala: {0})</value>
     <comment>{0} - Placeholder for error message</comment>
-  </data></root>
+  </data>
+  <data name="Button_Select_Unused" xml:space="preserve">
+    <value>Označiť &amp;nepoužívané ovládače</value>
+  </data>
+  <data name="Context_Select_Unused" xml:space="preserve">
+    <value>Označiť &amp;nepoužívané ovládače</value>
+  </data>
+  <data name="Message_No_Unused_Drivers_Found" xml:space="preserve">
+    <value>Neboli nájdené žiadne ovládače bez existujúceho zariadenia.</value>
+  </data>
+  <data name="Message_Select_Unused_Drivers_Warning" xml:space="preserve">
+    <value>Možnosť „Označiť nepoužívané ovládače“ vyberá ovládače bez priradeného zariadenia, nie ovládače, ktorých bezpečné odstránenie bolo overené.
+Môžu byť vybrané aj nevyhnutné ovládače antivírusov, siete, tlačiarní a ďalšieho softvéru.
+Ich odstránenie môže narušiť fungovanie softvéru alebo zariadení. Skontrolujte výber a pred odstránením ovládače zálohujte.
+Ovládače kritické pre štart sa nevyberajú, pokiaľ ich nezahrniete v ponuke „Možnosti“.
+
+Pokračovať vo výbere ovládačov?</value>
+  </data>
+  <data name="Message_Close_During_Operation" xml:space="preserve">
+    <value>Operácia stále prebieha. Ak teraz zatvoríte, nemusí sa dokončiť. Zatvoriť aj tak?</value>
+  </data>
+  <data name="Status_Review_Unused_Drivers" xml:space="preserve">
+    <value>Vybrané ovládače môžu byť stále potrebné. Pred odstránením ich skontrolujte a zálohujte.</value>
+  </data>
+  <data name="Menu_Options_WarnBeforeSelectingUnusedDrivers" xml:space="preserve">
+    <value>Upozorniť pred označením nepoužívaných ovládačov</value>
+  </data>
+  <data name="Menu_Options_ShowDetailsPane" xml:space="preserve">
+    <value>Zobraziť panel podrobností</value>
+  </data>
+  <data name="Details_Title" xml:space="preserve">
+    <value>Podrobnosti</value>
+  </data>
+  <data name="Details_Empty" xml:space="preserve">
+    <value>Vyberte balík, aby ste videli jeho podrobnosti.</value>
+  </data>
+  <data name="Details_Folder" xml:space="preserve">
+    <value>Priečinok</value>
+  </data>
+  <data name="Details_Tag_Old_Version" xml:space="preserve">
+    <value>Staršia verzia</value>
+  </data>
+  <data name="Details_Tag_No_Device" xml:space="preserve">
+    <value>Žiadne zariadenie</value>
+  </data>
+  <data name="Details_Tag_Boot_Critical" xml:space="preserve">
+    <value>Kritický pre boot</value>
+  </data>
+  <data name="Details_Tag_Extension" xml:space="preserve">
+    <value>Rozšírenie</value>
+  </data>
+  <data name="Details_Newer_Installed" xml:space="preserve">
+    <value>Je nainštalovaná novšia verzia {0}.</value>
+  </data>
+  <data name="Details_Newer_In_Use" xml:space="preserve">
+    <value>Novšiu verziu {0} používa {1}.</value>
+  </data>
+  <data name="Details_In_Use" xml:space="preserve">
+    <value>Používa {0}.</value>
+  </data>
+  <data name="Details_Device_Not_Present" xml:space="preserve">
+    <value>Nainštalovaný pre {0}, ktoré teraz nie je pripojené.</value>
+  </data>
+  <data name="Details_No_Device" xml:space="preserve">
+    <value>Tento balík nepoužíva žiadne zariadenie. Môže byť ešte potrebný pre hardvér, ktorý pripojíte neskôr.</value>
+  </data>
+  <data name="Details_Boot_Critical" xml:space="preserve">
+    <value>Windows môže tento ovládač potrebovať na spustenie.</value>
+  </data>
+  <data name="Column_DriverFiles" xml:space="preserve">
+    <value>Súbory ovládača</value>
+  </data>
+  <data name="Filter_Filtering" xml:space="preserve">
+    <value>Filtrovanie</value>
+  </data>
+  <data name="Filter_ClearAllFilters" xml:space="preserve">
+    <value>Vymazať všetky filtre</value>
+  </data>
+  <data name="Filter_Apply" xml:space="preserve">
+    <value>Použiť</value>
+  </data>
+  <data name="Filter_SelectAll" xml:space="preserve">
+    <value>Označiť všetko</value>
+  </data>
+  <data name="Details_Folder_Open_Hint" xml:space="preserve">
+    <value>Ctrl+kliknutie na otvorenie</value>
+  </data>
+  <data name="Menu_Options_Theme" xml:space="preserve">
+    <value>Motív</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Použiť nastavenie systému Windows</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Svetlý</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Tmavý</value>
+  </data>
+  <data name="Check_Show_Only_Selected_Drivers" xml:space="preserve">
+    <value>Show only selected drivers</value>
+  </data>
+  <data name="Status_Adding_Driver" xml:space="preserve">
+    <value>Adding {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped_Detail" xml:space="preserve">
+    <value>Skipped {0} (already in driver store).</value>
+  </data>
+  <data name="Status_Exporting_Driver" xml:space="preserve">
+    <value>Exporting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Check_Select_WinPE_Drivers" xml:space="preserve">
+    <value>Select WinPE drivers</value>
+  </data>
+  <data name="Message_Drivers_All_Skipped" xml:space="preserve">
+    <value>No packages added. Skipped {0} duplicate(s).</value>
+  </data>
+  <data name="Message_Drivers_Added_Installed_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) and installed to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Status_Deleting_Driver" xml:space="preserve">
+    <value>Deleting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped" xml:space="preserve">
+    <value>Package {0} was not added (already in driver store).</value>
+  </data>
+  <data name="Message_Drivers_Added_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Message_No_WinPE_Drivers_Found" xml:space="preserve">
+    <value>No WinPE-compatible drivers were found.</value>
+  </data>
+</root>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -269,6 +269,12 @@
   <data name="Dialog_Export_Filters" xml:space="preserve">
     <value>CSV Files | *.csv</value>
   </data>
+  <data name="Status_Adding_Package" xml:space="preserve">
+    <value>בתהליך הוספת חבילה...</value>
+  </data>
+  <data name="Status_Deleting_Packages" xml:space="preserve">
+    <value>בתהליך מחיקת חבילות מנהל התקן...</value>
+  </data>
   <data name="Message_Delete_Package" xml:space="preserve">
     <value>{0} ‏({1}) הוסר ממאגר מנהלי ההתקנים.</value>
   </data>
@@ -374,7 +380,9 @@
   <data name="Message_Export_All_Drivers_Success" xml:space="preserve">
     <value>ייצוא כל חבילות מנהלי ההתקנים הצליח.</value>
   </data>
-  
+  <data name="Status_Exporting_All_Drivers" xml:space="preserve">
+    <value>בתהליך ייצוא כל חבילות מנהלי ההתקנים...</value>
+  </data>
   <data name="Button_Cancel" xml:space="preserve">
     <value>&amp;ביטול</value>
   </data>
@@ -388,7 +396,7 @@
     <value>לא</value>
   </data>
   <data name="Menu_Options_IncludeBootCritical" xml:space="preserve">
-    <value>כלול התקנים קריטיים לאתחול בהתקנים ישנים</value>
+    <value>כלול התקנים קריטיים לאתחול בהתקנים ישנים ובהתקנים שאינם בשימוש</value>
   </data>
   <data name="Message_No_Match_Result" xml:space="preserve">
     <value>אין תוצאות מתאימות.</value>
@@ -420,6 +428,9 @@
   </data>
   <data name="Message_Export_Drivers_Success" xml:space="preserve">
     <value>ייצוא חבילות מנהלי ההתקנים הצליח.</value>
+  </data>
+  <data name="Status_Exporting_Drivers" xml:space="preserve">
+    <value>בתהליך ייצוא חבילות מנהל התקן...</value>
   </data>
   <data name="Column_Extension_Id" xml:space="preserve">
     <value>מזהה הרחבה</value>
@@ -485,4 +496,136 @@
   <data name="Update_Failed" xml:space="preserve">
     <value>(העדכון נכשל: {0})</value>
     <comment>{0} - Placeholder for error message</comment>
-  </data></root>
+  </data>
+  <data name="Button_Select_Unused" xml:space="preserve">
+    <value>בחירת מנהלי התקנים שאינם בשימוש(&amp;U)</value>
+  </data>
+  <data name="Context_Select_Unused" xml:space="preserve">
+    <value>בחירת מנהלי התקנים שאינם בשימוש(&amp;U)</value>
+  </data>
+  <data name="Message_No_Unused_Drivers_Found" xml:space="preserve">
+    <value>לא נמצאו מנהלי התקנים ללא התקן קיים.</value>
+  </data>
+  <data name="Message_Select_Unused_Drivers_Warning" xml:space="preserve">
+    <value>האפשרות "בחירת מנהלי התקנים שאינם בשימוש" בוחרת מנהלי התקנים ללא התקן משויך, ולא מנהלי התקנים שהוכח כי ניתן למחוק בבטחה.
+ייתכן שייבחרו גם מנהלי התקנים חיוניים של אנטי-וירוס, רשת, מדפסת ותוכנות אחרות.
+מחיקתם עלולה לשבש את פעולתן של תוכנות או התקנים. יש לבדוק את הבחירה ולגבות את מנהלי ההתקנים לפני המחיקה.
+מנהלי התקנים קריטיים לאתחול אינם נבחרים, אלא אם כללת אותם בתפריט "אפשרויות".
+
+האם להמשיך בבחירת מנהלי ההתקנים?</value>
+  </data>
+  <data name="Message_Close_During_Operation" xml:space="preserve">
+    <value>פעולה עדיין מתבצעת. סגירה כעת עלולה להשאיר אותה לא גמורה. לסגור בכל זאת?</value>
+  </data>
+  <data name="Status_Review_Unused_Drivers" xml:space="preserve">
+    <value>ייתכן שמנהלי ההתקנים שנבחרו עדיין נחוצים. יש לבדוק ולגבות אותם לפני המחיקה.</value>
+  </data>
+  <data name="Menu_Options_WarnBeforeSelectingUnusedDrivers" xml:space="preserve">
+    <value>הצג אזהרה לפני בחירת מנהלי התקנים שאינם בשימוש</value>
+  </data>
+  <data name="Menu_Options_ShowDetailsPane" xml:space="preserve">
+    <value>הצג חלונית פרטים</value>
+  </data>
+  <data name="Details_Title" xml:space="preserve">
+    <value>פרטים</value>
+  </data>
+  <data name="Details_Empty" xml:space="preserve">
+    <value>בחר חבילה כדי לראות את הפרטים שלה.</value>
+  </data>
+  <data name="Details_Folder" xml:space="preserve">
+    <value>תיקייה</value>
+  </data>
+  <data name="Details_Tag_Old_Version" xml:space="preserve">
+    <value>גרסה ישנה יותר</value>
+  </data>
+  <data name="Details_Tag_No_Device" xml:space="preserve">
+    <value>אין התקן</value>
+  </data>
+  <data name="Details_Tag_Boot_Critical" xml:space="preserve">
+    <value>קריטי לאתחול</value>
+  </data>
+  <data name="Details_Tag_Extension" xml:space="preserve">
+    <value>הרחבה</value>
+  </data>
+  <data name="Details_Newer_Installed" xml:space="preserve">
+    <value>גרסה חדשה יותר, {0}, מותקנת.</value>
+  </data>
+  <data name="Details_Newer_In_Use" xml:space="preserve">
+    <value>גרסה חדשה יותר, {0}, נמצאת בשימוש על ידי {1}.</value>
+  </data>
+  <data name="Details_In_Use" xml:space="preserve">
+    <value>בשימוש על ידי {0}.</value>
+  </data>
+  <data name="Details_Device_Not_Present" xml:space="preserve">
+    <value>מותקן עבור {0}, שאינו מחובר כרגע.</value>
+  </data>
+  <data name="Details_No_Device" xml:space="preserve">
+    <value>אף התקן אינו משתמש בחבילה זו. ייתכן שעדיין יהיה בה צורך עבור חומרה שתחבר בהמשך.</value>
+  </data>
+  <data name="Details_Boot_Critical" xml:space="preserve">
+    <value>ייתכן ש-Windows זקוק למנהל התקן זה כדי לאתחל.</value>
+  </data>
+  <data name="Column_DriverFiles" xml:space="preserve">
+    <value>קובצי מנהל ההתקן</value>
+  </data>
+  <data name="Filter_Filtering" xml:space="preserve">
+    <value>סינון</value>
+  </data>
+  <data name="Filter_ClearAllFilters" xml:space="preserve">
+    <value>ניקוי כל המסננים</value>
+  </data>
+  <data name="Filter_Apply" xml:space="preserve">
+    <value>החל</value>
+  </data>
+  <data name="Filter_SelectAll" xml:space="preserve">
+    <value>בחירה בהכל</value>
+  </data>
+  <data name="Details_Folder_Open_Hint" xml:space="preserve">
+    <value>Ctrl+לחיצה לפתיחה</value>
+  </data>
+  <data name="Menu_Options_Theme" xml:space="preserve">
+    <value>ערכת נושא</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>שימוש בהגדרת Windows</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>בהיר</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>כהה</value>
+  </data>
+  <data name="Check_Show_Only_Selected_Drivers" xml:space="preserve">
+    <value>Show only selected drivers</value>
+  </data>
+  <data name="Status_Adding_Driver" xml:space="preserve">
+    <value>Adding {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped_Detail" xml:space="preserve">
+    <value>Skipped {0} (already in driver store).</value>
+  </data>
+  <data name="Status_Exporting_Driver" xml:space="preserve">
+    <value>Exporting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Check_Select_WinPE_Drivers" xml:space="preserve">
+    <value>Select WinPE drivers</value>
+  </data>
+  <data name="Message_Drivers_All_Skipped" xml:space="preserve">
+    <value>No packages added. Skipped {0} duplicate(s).</value>
+  </data>
+  <data name="Message_Drivers_Added_Installed_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) and installed to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Status_Deleting_Driver" xml:space="preserve">
+    <value>Deleting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped" xml:space="preserve">
+    <value>Package {0} was not added (already in driver store).</value>
+  </data>
+  <data name="Message_Drivers_Added_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Message_No_WinPE_Drivers_Found" xml:space="preserve">
+    <value>No WinPE-compatible drivers were found.</value>
+  </data>
+</root>

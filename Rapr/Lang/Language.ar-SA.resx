@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -264,6 +264,12 @@ https://github.com/lostindark/DriverStoreExplorer/blob/master/LICENSE</value>
   <data name="Dialog_Export_Filters" xml:space="preserve">
     <value>CSV ملفات | *.csv</value>
   </data>
+  <data name="Status_Adding_Package" xml:space="preserve">
+    <value>إضافة تعريف...</value>
+  </data>
+  <data name="Status_Deleting_Packages" xml:space="preserve">
+    <value>حذف التعريفات...</value>
+  </data>
   <data name="Message_Delete_Package" xml:space="preserve">
     <value>تم حذف {0} ({1}) من مستودع التعريفات.</value>
   </data>
@@ -370,9 +376,11 @@ https://github.com/lostindark/DriverStoreExplorer/blob/master/LICENSE</value>
   <data name="Message_Export_All_Drivers_Success" xml:space="preserve">
     <value>تم تصدير جميع التعريفات.</value>
   </data>
-  
+  <data name="Status_Exporting_All_Drivers" xml:space="preserve">
+    <value>تصدير جميع التعريفات...</value>
+  </data>
   <data name="Menu_Options_IncludeBootCritical" xml:space="preserve">
-    <value>تضمين برامج التشغيل المهمة للإقلاع في برامج التشغيل القديمة</value>
+    <value>تضمين برامج التشغيل المهمة للإقلاع في برامج التشغيل القديمة وغير المستخدمة</value>
   </data>
   <data name="Message_No_Match_Result" xml:space="preserve">
     <value>لا توجد نتائج مطابقة.</value>
@@ -400,6 +408,9 @@ https://github.com/lostindark/DriverStoreExplorer/blob/master/LICENSE</value>
   </data>
   <data name="Message_Export_Drivers_Success" xml:space="preserve">
     <value>تم تصدير حزم التعريفات بنجاح.</value>
+  </data>
+  <data name="Status_Exporting_Drivers" xml:space="preserve">
+    <value>تصدير حزم التعريفات...</value>
   </data>
   <data name="Button_Cancel" xml:space="preserve">
     <value>إلغاء</value>
@@ -474,4 +485,136 @@ https://github.com/lostindark/DriverStoreExplorer/blob/master/LICENSE</value>
   <data name="Update_Failed" xml:space="preserve">
     <value>(فشل التحديث: {0})</value>
     <comment>{0} - Placeholder for error message</comment>
-  </data></root>
+  </data>
+  <data name="Button_Select_Unused" xml:space="preserve">
+    <value>تحديد التعريفات غير المستخدمة(&amp;U)</value>
+  </data>
+  <data name="Context_Select_Unused" xml:space="preserve">
+    <value>تحديد التعريفات غير المستخدمة(&amp;U)</value>
+  </data>
+  <data name="Message_No_Unused_Drivers_Found" xml:space="preserve">
+    <value>لم يتم العثور على تعريفات دون جهاز موجود.</value>
+  </data>
+  <data name="Message_Select_Unused_Drivers_Warning" xml:space="preserve">
+    <value>يحدد خيار "تحديد التعريفات غير المستخدمة" التعريفات التي لا ترتبط بجهاز، وليس التعريفات التي ثبت أن حذفها آمن.
+قد يتم أيضًا تحديد تعريفات أساسية لمكافحة الفيروسات والشبكة والطابعة وغيرها من البرامج.
+قد يؤدي حذفها إلى تعطّل البرامج أو الأجهزة. راجع التحديد وأنشئ نسخة احتياطية من التعريفات قبل حذفها.
+لا يتم تحديد التعريفات المهمة للإقلاع إلا إذا قمت بتضمينها من قائمة "خيارات".
+
+هل تريد متابعة تحديد التعريفات؟</value>
+  </data>
+  <data name="Message_Close_During_Operation" xml:space="preserve">
+    <value>لا تزال هناك عملية قيد التشغيل. قد يؤدي الإغلاق الآن إلى عدم اكتمالها. هل تريد الإغلاق على أي حال؟</value>
+  </data>
+  <data name="Status_Review_Unused_Drivers" xml:space="preserve">
+    <value>قد تظل التعريفات المحددة مطلوبة. راجعها وأنشئ نسخة احتياطية منها قبل حذفها.</value>
+  </data>
+  <data name="Menu_Options_WarnBeforeSelectingUnusedDrivers" xml:space="preserve">
+    <value>التحذير قبل تحديد التعريفات غير المستخدمة</value>
+  </data>
+  <data name="Menu_Options_ShowDetailsPane" xml:space="preserve">
+    <value>إظهار جزء التفاصيل</value>
+  </data>
+  <data name="Details_Title" xml:space="preserve">
+    <value>التفاصيل</value>
+  </data>
+  <data name="Details_Empty" xml:space="preserve">
+    <value>حدد حزمة لعرض تفاصيلها.</value>
+  </data>
+  <data name="Details_Folder" xml:space="preserve">
+    <value>المجلد</value>
+  </data>
+  <data name="Details_Tag_Old_Version" xml:space="preserve">
+    <value>إصدار أقدم</value>
+  </data>
+  <data name="Details_Tag_No_Device" xml:space="preserve">
+    <value>بلا جهاز</value>
+  </data>
+  <data name="Details_Tag_Boot_Critical" xml:space="preserve">
+    <value>مهم للإقلاع</value>
+  </data>
+  <data name="Details_Tag_Extension" xml:space="preserve">
+    <value>ملحق</value>
+  </data>
+  <data name="Details_Newer_Installed" xml:space="preserve">
+    <value>يوجد إصدار أحدث مثبت: {0}.</value>
+  </data>
+  <data name="Details_Newer_In_Use" xml:space="preserve">
+    <value>يستخدم {1} إصدارًا أحدث: {0}.</value>
+  </data>
+  <data name="Details_In_Use" xml:space="preserve">
+    <value>مستخدم بواسطة {0}.</value>
+  </data>
+  <data name="Details_Device_Not_Present" xml:space="preserve">
+    <value>مثبت لـ {0}، وهو غير متصل حاليًا.</value>
+  </data>
+  <data name="Details_No_Device" xml:space="preserve">
+    <value>لا يستخدم أي جهاز هذه الحزمة. قد تظل مطلوبة لجهاز تقوم بتوصيله لاحقًا.</value>
+  </data>
+  <data name="Details_Boot_Critical" xml:space="preserve">
+    <value>قد يحتاج Windows إلى هذا التعريف لبدء التشغيل.</value>
+  </data>
+  <data name="Column_DriverFiles" xml:space="preserve">
+    <value>ملفات برنامج التشغيل</value>
+  </data>
+  <data name="Filter_Filtering" xml:space="preserve">
+    <value>التصفية</value>
+  </data>
+  <data name="Filter_ClearAllFilters" xml:space="preserve">
+    <value>مسح جميع عوامل التصفية</value>
+  </data>
+  <data name="Filter_Apply" xml:space="preserve">
+    <value>تطبيق</value>
+  </data>
+  <data name="Filter_SelectAll" xml:space="preserve">
+    <value>تحديد الكل</value>
+  </data>
+  <data name="Details_Folder_Open_Hint" xml:space="preserve">
+    <value>Ctrl+نقر للفتح</value>
+  </data>
+  <data name="Menu_Options_Theme" xml:space="preserve">
+    <value>النسق</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>استخدام إعداد Windows</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>فاتح</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>داكن</value>
+  </data>
+  <data name="Check_Show_Only_Selected_Drivers" xml:space="preserve">
+    <value>Show only selected drivers</value>
+  </data>
+  <data name="Status_Adding_Driver" xml:space="preserve">
+    <value>Adding {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped_Detail" xml:space="preserve">
+    <value>Skipped {0} (already in driver store).</value>
+  </data>
+  <data name="Status_Exporting_Driver" xml:space="preserve">
+    <value>Exporting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Check_Select_WinPE_Drivers" xml:space="preserve">
+    <value>Select WinPE drivers</value>
+  </data>
+  <data name="Message_Drivers_All_Skipped" xml:space="preserve">
+    <value>No packages added. Skipped {0} duplicate(s).</value>
+  </data>
+  <data name="Message_Drivers_Added_Installed_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) and installed to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Status_Deleting_Driver" xml:space="preserve">
+    <value>Deleting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped" xml:space="preserve">
+    <value>Package {0} was not added (already in driver store).</value>
+  </data>
+  <data name="Message_Drivers_Added_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Message_No_WinPE_Drivers_Found" xml:space="preserve">
+    <value>No WinPE-compatible drivers were found.</value>
+  </data>
+</root>

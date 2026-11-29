@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -132,6 +132,9 @@
   <data name="Button_Select_Old" xml:space="preserve">
     <value>Выделить устаревшие драйверы</value>
   </data>
+  <data name="Button_Select_Unused" xml:space="preserve">
+    <value>Выделить неиспользуемые драйверы</value>
+  </data>
   <data name="Check_Force_Delete" xml:space="preserve">
     <value>Форсированное удаление</value>
   </data>
@@ -182,6 +185,9 @@
   </data>
   <data name="Context_Select_Old" xml:space="preserve">
     <value>Выделить устаревшие драйверы</value>
+  </data>
+  <data name="Context_Select_Unused" xml:space="preserve">
+    <value>Выделить неиспользуемые драйверы</value>
   </data>
   <data name="Message_Delete_Multiple_Packages" xml:space="preserve">
     <value>Удалить {0} пакета(ов) из хранилища драйверов.</value>
@@ -247,7 +253,7 @@
     <value>Совпадений не обнаружено.</value>
   </data>
   <data name="Dialog_Select_Inf_Folder" xml:space="preserve">
-    <value>Выберите папку c inf-файлами</value>
+    <value>Выберите папку с inf-файлами</value>
   </data>
   <data name="Product_About_Title" xml:space="preserve">
     <value>О {0}</value>
@@ -257,7 +263,7 @@
     <value>Ошибка</value>
   </data>
   <data name="About_Project_Description" xml:space="preserve">
-    <value>Вы можете найти последнюю версию программы и сведения об изменениях по адресу:
+    <value>Найти последнюю версию программы и сведения об изменениях можно по адресу:
     https://github.com/lostindark/DriverStoreExplorer/releases
 
 Сообщить об ошибке/запросить новую функцию:
@@ -278,6 +284,12 @@
   </data>
   <data name="Dialog_Export_Filters" xml:space="preserve">
     <value>CSV-файлы | *.csv</value>
+  </data>
+  <data name="Status_Adding_Package" xml:space="preserve">
+    <value>Добавление пакета драйверов...</value>
+  </data>
+  <data name="Status_Deleting_Packages" xml:space="preserve">
+    <value>Удаление пакета(ов) драйверов...</value>
   </data>
   <data name="Message_Delete_Package" xml:space="preserve">
     <value>Удален {0} ({1}) из хранилища драйверов.</value>
@@ -316,7 +328,7 @@
   </data>
   <data name="Export_Failed" xml:space="preserve">
     <value>Ошибка экспорта: {0}</value>
-    <comment>{0} - Placeholder дя сообщения об ошибке</comment>
+    <comment>{0} - Placeholder для сообщения об ошибке</comment>
   </data>
   <data name="Status_Selected_Drivers" xml:space="preserve">
     <value>Выбрано драйверов: {0}. Общий размер: {1}.</value>
@@ -366,6 +378,18 @@
   </data>
   <data name="About_Download" xml:space="preserve">
     <value>Загрузить</value>
+  </data>
+  <data name="About_Update" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="Update_Downloading" xml:space="preserve">
+    <value>(Загрузка v{0}... {1}%)</value>
+    <comment>{0} - Placeholder для номера версии
+{1} - Placeholder для процента выполнения загрузки</comment>
+  </data>
+  <data name="Update_Failed" xml:space="preserve">
+    <value>(Ошибка обновления: {0})</value>
+    <comment>{0} - Placeholder сообщения об ошибке</comment>
   </data>
   <data name="Message_Scanning_Driver_Store" xml:space="preserve">
     <value>Сканирование хранилища драйверов...</value>
@@ -428,7 +452,12 @@
   <data name="Message_Export_Drivers_Success" xml:space="preserve">
     <value>Экспорт пакетов драйверов выполнен успешно.</value>
   </data>
-  
+  <data name="Status_Exporting_All_Drivers" xml:space="preserve">
+    <value>Экспорт всех пакетов драйверов...</value>
+  </data>
+  <data name="Status_Exporting_Drivers" xml:space="preserve">
+    <value>Экспорт пакета(ов) драйверов...</value>
+  </data>
   <data name="Button_Cancel" xml:space="preserve">
     <value>&amp;Отмена</value>
   </data>
@@ -484,31 +513,145 @@
     <value>Экспортировать &amp;список выбранных драйверов</value>
   </data>
   <data name="Menu_Options_IncludeBootCritical" xml:space="preserve">
-    <value>Включать критично важные для загрузки в старые драйверы</value>
+    <value>Включать критично важные для загрузки в старые и неиспользуемые драйверы</value>
   </data>
   <data name="Dialog_Select_Offline_Store_Title" xml:space="preserve">
-    <value>Выберите папку, содержащий папку «Windows» (не саму папку «Windows»)</value>
+    <value>Выберите папку, содержащую папку «Windows» (не саму папку «Windows»)</value>
   </data>
   <data name="Message_Invalid_Offline_Store_Title" xml:space="preserve">
     <value>Папка выбрана неправильно</value>
   </data>
   <data name="Message_Invalid_Offline_Store_Location" xml:space="preserve">
-    <value>Выбранная папка должна содержать папку Windows.
+    <value>Выбранная папка должна содержать папку «Windows».
 
-Пожалуйста, выберите корневую папку установки или образа Windows (папку, содержащую папку Windows), а не саму папку Windows.</value>
+Пожалуйста, выберите корневую папку установки или образа Windows (папку, содержащую папку «Windows»), а не саму папку «Windows».</value>
   </data>
   <data name="Message_No_Old_Drivers_Found" xml:space="preserve">
-    <value>Старых драйверов для выбора не найдено.</value>
+    <value>Старых драйверов не найдено.</value>
   </data>
-  <data name="About_Update" xml:space="preserve">
-    <value>Обновить</value>
+  <data name="Message_No_Unused_Drivers_Found" xml:space="preserve">
+    <value>Найдены только драйверы для существующих устройств.</value>
   </data>
-  <data name="Update_Downloading" xml:space="preserve">
-    <value>(Загрузка v{0}... {1}%)</value>
-    <comment>{0} - Placeholder for version number
-{1} - Placeholder for download percentage</comment>
+  <data name="Message_Select_Unused_Drivers_Warning" xml:space="preserve">
+    <value>Команда «Выделить неиспользуемые драйверы» выбирает драйверы без связанного устройства, а не драйверы, безопасность удаления которых подтверждена.
+Также могут быть выбраны необходимые драйверы антивирусов, сети, принтеров и другого программного обеспечения.
+Их удаление может нарушить работу программ или устройств. Проверьте выбранные драйверы и создайте их резервную копию перед удалением.
+Критично важные для загрузки драйверы не выбираются, если не включить их в меню «Настройки».
+
+Продолжить выбор драйверов?</value>
   </data>
-  <data name="Update_Failed" xml:space="preserve">
-    <value>(Ошибка обновления: {0})</value>
-    <comment>{0} - Placeholder for error message</comment>
-  </data></root>
+  <data name="Message_Close_During_Operation" xml:space="preserve">
+    <value>Операция ещё выполняется. Если закрыть программу сейчас, операция может остаться незавершённой. Всё равно закрыть?</value>
+  </data>
+  <data name="Status_Review_Unused_Drivers" xml:space="preserve">
+    <value>Выбранные драйверы могут по-прежнему быть необходимы. Проверьте их и создайте резервную копию перед удалением.</value>
+  </data>
+  <data name="Menu_Options_WarnBeforeSelectingUnusedDrivers" xml:space="preserve">
+    <value>Предупреждать перед выделением неиспользуемых драйверов</value>
+  </data>
+  <data name="Menu_Options_ShowDetailsPane" xml:space="preserve">
+    <value>Показывать панель сведений</value>
+  </data>
+  <data name="Details_Title" xml:space="preserve">
+    <value>Сведения</value>
+  </data>
+  <data name="Details_Empty" xml:space="preserve">
+    <value>Выберите пакет, чтобы увидеть сведения о нём.</value>
+  </data>
+  <data name="Details_Folder" xml:space="preserve">
+    <value>Папка</value>
+  </data>
+  <data name="Details_Tag_Old_Version" xml:space="preserve">
+    <value>Старая версия</value>
+  </data>
+  <data name="Details_Tag_No_Device" xml:space="preserve">
+    <value>Нет устройства</value>
+  </data>
+  <data name="Details_Tag_Boot_Critical" xml:space="preserve">
+    <value>Критично для загрузки</value>
+  </data>
+  <data name="Details_Tag_Extension" xml:space="preserve">
+    <value>Расширение</value>
+  </data>
+  <data name="Details_Newer_Installed" xml:space="preserve">
+    <value>Установлена более новая версия: {0}.</value>
+  </data>
+  <data name="Details_Newer_In_Use" xml:space="preserve">
+    <value>Более новая версия {0} используется устройством {1}.</value>
+  </data>
+  <data name="Details_In_Use" xml:space="preserve">
+    <value>Используется устройством {0}.</value>
+  </data>
+  <data name="Details_Device_Not_Present" xml:space="preserve">
+    <value>Установлен для {0}, но это устройство сейчас не подключено.</value>
+  </data>
+  <data name="Details_No_Device" xml:space="preserve">
+    <value>Ни одно устройство не использует этот пакет. Он может понадобиться для оборудования, которое вы подключите позже.</value>
+  </data>
+  <data name="Details_Boot_Critical" xml:space="preserve">
+    <value>Этот драйвер может понадобиться Windows для загрузки.</value>
+  </data>
+  <data name="Column_DriverFiles" xml:space="preserve">
+    <value>Файлы драйвера</value>
+  </data>
+  <data name="Filter_Filtering" xml:space="preserve">
+    <value>Фильтрация</value>
+  </data>
+  <data name="Filter_ClearAllFilters" xml:space="preserve">
+    <value>Очистить все фильтры</value>
+  </data>
+  <data name="Filter_Apply" xml:space="preserve">
+    <value>Применить</value>
+  </data>
+  <data name="Filter_SelectAll" xml:space="preserve">
+    <value>Выделить все</value>
+  </data>
+  <data name="Details_Folder_Open_Hint" xml:space="preserve">
+    <value>Ctrl+щелчок, чтобы открыть</value>
+  </data>
+  <data name="Menu_Options_Theme" xml:space="preserve">
+    <value>Тема</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Использовать настройку Windows</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Светлая</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Тёмная</value>
+  </data>
+  <data name="Check_Show_Only_Selected_Drivers" xml:space="preserve">
+    <value>Show only selected drivers</value>
+  </data>
+  <data name="Status_Adding_Driver" xml:space="preserve">
+    <value>Adding {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped_Detail" xml:space="preserve">
+    <value>Skipped {0} (already in driver store).</value>
+  </data>
+  <data name="Status_Exporting_Driver" xml:space="preserve">
+    <value>Exporting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Check_Select_WinPE_Drivers" xml:space="preserve">
+    <value>Select WinPE drivers</value>
+  </data>
+  <data name="Message_Drivers_All_Skipped" xml:space="preserve">
+    <value>No packages added. Skipped {0} duplicate(s).</value>
+  </data>
+  <data name="Message_Drivers_Added_Installed_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) and installed to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Status_Deleting_Driver" xml:space="preserve">
+    <value>Deleting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped" xml:space="preserve">
+    <value>Package {0} was not added (already in driver store).</value>
+  </data>
+  <data name="Message_Drivers_Added_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Message_No_WinPE_Drivers_Found" xml:space="preserve">
+    <value>No WinPE-compatible drivers were found.</value>
+  </data>
+</root>

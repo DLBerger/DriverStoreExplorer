@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
@@ -433,11 +433,12 @@ namespace JR.Utils.GUI.Forms
 
             //These are the buttons texts for different languages. 
             //If you want to add a new language, add it here and in the GetButtonText-Function
-            private enum TwoLetterISOLanguageID { en, de, es, it };
+            private enum TwoLetterISOLanguageID { en, de, es, it, fr };
             private static readonly String[] BUTTON_TEXTS_ENGLISH_EN = { "OK", "Cancel", "&Yes", "&No", "&Abort", "&Retry", "&Ignore" }; //Note: This is also the fallback language
             private static readonly String[] BUTTON_TEXTS_GERMAN_DE = { "OK", "Abbrechen", "&Ja", "&Nein", "&Abbrechen", "&Wiederholen", "&Ignorieren" };
             private static readonly String[] BUTTON_TEXTS_SPANISH_ES = { "Aceptar", "Cancelar", "&Sí", "&No", "&Abortar", "&Reintentar", "&Ignorar" };
             private static readonly String[] BUTTON_TEXTS_ITALIAN_IT = { "OK", "Annulla", "&Sì", "&No", "&Interrompi", "&Riprova", "&Ignora" };
+            private static readonly String[] BUTTON_TEXTS_FRENCH_FR = { "OK", "Annuler", "&Oui", "&Non", "&Abandonner", "&Réessayer", "&Ignorer" };
 
             #endregion
 
@@ -457,6 +458,14 @@ namespace JR.Utils.GUI.Forms
             private FlexibleMessageBoxForm()
             {
                 InitializeComponent();
+                Rapr.Utils.DriverStoreTheme.Initialize();
+                BrightIdeasSoftware.FormTheme.Attach(this, prepareFirstFrame: true, customizeControl: (control, palette) =>
+                {
+                    if (control is RichTextBox || control is TableLayoutPanel)
+                    {
+                        control.BackColor = palette.Dark || palette.HighContrast ? palette.ControlColor : palette.WindowColor;
+                    }
+                });
 
                 //Try to evaluate the language. If this fails, the fallback language English will be used
                 Enum.TryParse<TwoLetterISOLanguageID>(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, out this.languageID);
@@ -497,6 +506,7 @@ namespace JR.Utils.GUI.Forms
                     case TwoLetterISOLanguageID.de: return BUTTON_TEXTS_GERMAN_DE[buttonTextArrayIndex];
                     case TwoLetterISOLanguageID.es: return BUTTON_TEXTS_SPANISH_ES[buttonTextArrayIndex];
                     case TwoLetterISOLanguageID.it: return BUTTON_TEXTS_ITALIAN_IT[buttonTextArrayIndex];
+                    case TwoLetterISOLanguageID.fr: return BUTTON_TEXTS_FRENCH_FR[buttonTextArrayIndex];
 
                     default: return BUTTON_TEXTS_ENGLISH_EN[buttonTextArrayIndex];
                 }
@@ -740,6 +750,9 @@ namespace JR.Utils.GUI.Forms
                 }
 
                 if (buttonIndexToFocus > this.visibleButtonsCount) buttonIndexToFocus = this.visibleButtonsCount;
+
+                //Visible buttons are right-aligned in the three internal button slots.
+                buttonIndexToFocus += 3 - this.visibleButtonsCount;
 
                 if (buttonIndexToFocus == 3)
                 {

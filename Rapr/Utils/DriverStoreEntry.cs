@@ -21,6 +21,9 @@ namespace Rapr.Utils
         /// </summary>
         public string DriverInfName { get; set; }
 
+        public bool HasDeviceAssociation => !string.IsNullOrEmpty(this.DeviceId)
+            || !string.IsNullOrEmpty(this.DeviceName) || this.DevicePresent.HasValue;
+
         /// <summary>
         /// Driver package provider
         /// </summary>
@@ -36,10 +39,18 @@ namespace Rapr.Utils
         /// </summary>
         public Guid DriverExtensionId { get; set; }
 
+        // The date columns format with {0:d} and ObjectListView sorts the raw value, so a time part
+        // makes the sort disagree with the text on screen and starves the secondary sort column.
+        private DateTime driverDate;
+
         /// <summary>
         /// Sys file date
         /// </summary>
-        public DateTime DriverDate { get; set; }
+        public DateTime DriverDate
+        {
+            get => this.driverDate;
+            set => this.driverDate = value.Date;
+        }
 
         /// <summary>
         /// Sys file version
@@ -179,10 +190,16 @@ namespace Rapr.Utils
         /// </summary>
         public bool? DevicePresent { get; set; }
 
+        private DateTime? installDate;
+
         /// <summary>
         /// Driver install date - when the driver package was imported/added to the driver store
         /// </summary>
-        public DateTime? InstallDate { get; set; }
+        public DateTime? InstallDate
+        {
+            get => this.installDate;
+            set => this.installDate = value?.Date;
+        }
 
         /// <summary>
         /// List of driver files (sys, DLLs) in the driver package
@@ -245,6 +262,8 @@ namespace Rapr.Utils
             }
         }
 
+        // Driver Files is not exported: a single GPU driver package can list over 10,000 files,
+        // far more than an Excel cell holds (32,767 characters).
         public static string[] GetFieldNames()
         {
             return new[] {
@@ -261,6 +280,8 @@ namespace Rapr.Utils
                 "Device Name",
                 "Device Present",
                 "Install Date",
+                "Boot Critical",
+                "Extension Id",
             };
         }
 
@@ -281,6 +302,8 @@ namespace Rapr.Utils
                 this.DeviceName ?? string.Empty,
                 this.DevicePresent?.ToString() ?? string.Empty,
                 this.InstallDate?.ToString("d") ?? string.Empty,
+                this.BootCritical?.ToString() ?? string.Empty,
+                this.DriverExtensionId == Guid.Empty ? string.Empty : this.DriverExtensionId.ToString(),
             };
         }
 
@@ -288,6 +311,17 @@ namespace Rapr.Utils
         // The default format is "0.### XB", e.g. "4 KB" or "1.4 GB"
         public static string GetBytesReadable(long i)
         {
+            // A negative size means it couldn't be determined (see DriverStoreRepository).
+            if (i < 0)
+            {
+                return string.Empty;
+            }
+
+            if (i == 0)
+            {
+                return "0 KB";
+            }
+
             // Get absolute value
             long absolute_i = (i < 0 ? -i : i);
 

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -132,6 +132,9 @@
   <data name="Button_Select_Old" xml:space="preserve">
     <value>选取旧的驱动(&amp;S)</value>
   </data>
+  <data name="Button_Select_Unused" xml:space="preserve">
+    <value>选择未使用的驱动(&amp;U)</value>
+  </data>
   <data name="Check_Force_Delete" xml:space="preserve">
     <value>强制删除(&amp;N)</value>
   </data>
@@ -182,6 +185,9 @@
   </data>
   <data name="Context_Select_Old" xml:space="preserve">
     <value>选择旧的驱动(&amp;O)</value>
+  </data>
+  <data name="Context_Select_Unused" xml:space="preserve">
+    <value>选择未使用的驱动(&amp;U)</value>
   </data>
   <data name="Message_Delete_Multiple_Packages" xml:space="preserve">
     <value>正准备从驱动存储中删除 {0} 驱动包。</value>
@@ -275,6 +281,12 @@
   <data name="Dialog_Export_Filters" xml:space="preserve">
     <value>CSV文件 | *.csv</value>
   </data>
+  <data name="Status_Adding_Package" xml:space="preserve">
+    <value>添加驱动包...</value>
+  </data>
+  <data name="Status_Deleting_Packages" xml:space="preserve">
+    <value>删除驱动包...</value>
+  </data>
   <data name="Message_Delete_Package" xml:space="preserve">
     <value>已从驱动存储中删除{0} ({1})。</value>
   </data>
@@ -350,6 +362,18 @@
   <data name="About_Download" xml:space="preserve">
     <value>下载</value>
   </data>
+  <data name="About_Update" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Update_Downloading" xml:space="preserve">
+    <value>(正在下载 v{0}... {1}%)</value>
+    <comment>{0} - Placeholder for version number
+{1} - Placeholder for download percentage</comment>
+  </data>
+  <data name="Update_Failed" xml:space="preserve">
+    <value>(更新失败: {0})</value>
+    <comment>{0} - Placeholder for error message</comment>
+  </data>
   <data name="Message_Scanning_Driver_Store" xml:space="preserve">
     <value>正在扫描驱动存储...</value>
   </data>
@@ -398,7 +422,12 @@
   <data name="Message_Export_Drivers_Success" xml:space="preserve">
     <value>导出驱动包成功。</value>
   </data>
-  
+  <data name="Status_Exporting_All_Drivers" xml:space="preserve">
+    <value>导出所有驱动包...</value>
+  </data>
+  <data name="Status_Exporting_Drivers" xml:space="preserve">
+    <value>导出驱动包...</value>
+  </data>
   <data name="Button_Cancel" xml:space="preserve">
     <value>取消(&amp;C)</value>
   </data>
@@ -451,7 +480,7 @@
     <value>导出所选驱动程序列表(&amp;S)</value>
   </data>
   <data name="Menu_Options_IncludeBootCritical" xml:space="preserve">
-    <value>在旧驱动程序中包含启动关键驱动程序</value>
+    <value>在旧驱动程序和未使用的驱动程序中包含启动关键驱动程序</value>
   </data>
   <data name="Dialog_Select_Offline_Store_Title" xml:space="preserve">
     <value>选择包含Windows文件夹的目录（不是Windows文件夹本身）</value>
@@ -466,15 +495,177 @@
   <data name="Message_No_Old_Drivers_Found" xml:space="preserve">
     <value>未找到要选择的旧驱动程序。</value>
   </data>
-  <data name="About_Update" xml:space="preserve">
-    <value>更新</value>
+  <data name="Message_No_Unused_Drivers_Found" xml:space="preserve">
+    <value>未找到没有现有设备的驱动程序。</value>
   </data>
-  <data name="Update_Downloading" xml:space="preserve">
-    <value>(正在下载 v{0}... {1}%)</value>
-    <comment>{0} - Placeholder for version number
-{1} - Placeholder for download percentage</comment>
+  <data name="Message_Select_Unused_Drivers_Warning" xml:space="preserve">
+    <value>“选择未使用的驱动”会选择没有关联设备的驱动，而不是已确认可以安全删除的驱动。
+杀毒软件、网络、打印机及其他软件所需的驱动也可能被选中。
+删除这些驱动可能导致软件或设备无法正常工作。请检查所选驱动，并在删除前备份。
+除非在“选项”菜单中设置包含，否则不会选择启动关键驱动。
+
+是否继续选择驱动？</value>
   </data>
-  <data name="Update_Failed" xml:space="preserve">
-    <value>(更新失败: {0})</value>
-    <comment>{0} - Placeholder for error message</comment>
-  </data></root>
+  <data name="Message_Close_During_Operation" xml:space="preserve">
+    <value>仍有操作正在进行。现在关闭可能导致操作无法完成。仍要关闭吗？</value>
+  </data>
+  <data name="Status_Review_Unused_Drivers" xml:space="preserve">
+    <value>所选驱动可能仍然需要使用。请在删除前检查并备份驱动。</value>
+  </data>
+  <data name="Menu_Options_WarnBeforeSelectingUnusedDrivers" xml:space="preserve">
+    <value>选择未使用的驱动前显示警告</value>
+  </data>
+  <data name="Menu_Options_ShowDetailsPane" xml:space="preserve">
+    <value>显示详细信息窗格</value>
+  </data>
+  <data name="Details_Title" xml:space="preserve">
+    <value>详细信息</value>
+  </data>
+  <data name="Details_Empty" xml:space="preserve">
+    <value>选择一个驱动包以查看其详细信息。</value>
+  </data>
+  <data name="Details_Folder" xml:space="preserve">
+    <value>文件夹</value>
+  </data>
+  <data name="Details_Tag_Old_Version" xml:space="preserve">
+    <value>旧版本</value>
+  </data>
+  <data name="Details_Tag_No_Device" xml:space="preserve">
+    <value>无设备</value>
+  </data>
+  <data name="Details_Tag_Boot_Critical" xml:space="preserve">
+    <value>启动关键</value>
+  </data>
+  <data name="Details_Tag_Extension" xml:space="preserve">
+    <value>扩展</value>
+  </data>
+  <data name="Details_Newer_Installed" xml:space="preserve">
+    <value>已安装更新的版本 {0}。</value>
+  </data>
+  <data name="Details_Newer_In_Use" xml:space="preserve">
+    <value>更新的版本 {0} 正由 {1} 使用。</value>
+  </data>
+  <data name="Details_In_Use" xml:space="preserve">
+    <value>正由 {0} 使用。</value>
+  </data>
+  <data name="Details_Device_Not_Present" xml:space="preserve">
+    <value>为 {0} 安装，但该设备当前未连接。</value>
+  </data>
+  <data name="Details_No_Device" xml:space="preserve">
+    <value>没有设备使用此驱动包。以后连接的硬件可能仍需要它。</value>
+  </data>
+  <data name="Details_Boot_Critical" xml:space="preserve">
+    <value>Windows 启动可能需要此驱动。</value>
+  </data>
+  <data name="Column_DriverFiles" xml:space="preserve">
+    <value>驱动文件</value>
+  </data>
+  <data name="Filter_Filtering" xml:space="preserve">
+    <value>筛选</value>
+  </data>
+  <data name="Filter_ClearAllFilters" xml:space="preserve">
+    <value>清除所有筛选</value>
+  </data>
+  <data name="Filter_Apply" xml:space="preserve">
+    <value>应用</value>
+  </data>
+  <data name="Filter_SelectAll" xml:space="preserve">
+    <value>全选</value>
+  </data>
+  <data name="Details_Folder_Open_Hint" xml:space="preserve">
+    <value>按住 Ctrl 并单击以打开</value>
+  </data>
+  <data name="Menu_Options_Theme" xml:space="preserve">
+    <value>主题</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>使用 Windows 设置</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>浅色</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>深色</value>
+  </data>
+  <data name="Menu_File_Remove_Ghost_Devices" xml:space="preserve">
+    <value>移除幽灵设备(&amp;G)...</value>
+  </data>
+  <data name="GhostDevices_Title" xml:space="preserve">
+    <value>移除幽灵设备</value>
+  </data>
+  <data name="GhostDevices_Description" xml:space="preserve">
+    <value>这些设备已安装，但目前未连接。移除设备会删除其设备条目；如果之后重新连接该设备，Windows 会重新安装它。默认不选中由软件创建的设备（ROOT、SWD、HTREE 等），因为其中一些设备即使处于隐藏状态也仍然需要保留。</value>
+  </data>
+  <data name="GhostDevices_Column_Name" xml:space="preserve">
+    <value>设备</value>
+  </data>
+  <data name="GhostDevices_Column_Class" xml:space="preserve">
+    <value>类别</value>
+  </data>
+  <data name="GhostDevices_Column_InstanceId" xml:space="preserve">
+    <value>实例 ID</value>
+  </data>
+  <data name="GhostDevices_Column_LastUsed" xml:space="preserve">
+    <value>上次使用时间</value>
+  </data>
+  <data name="GhostDevices_HideRecent" xml:space="preserve">
+    <value>隐藏最近使用过的设备(&amp;H)（天数）：</value>
+  </data>
+  <data name="GhostDevices_AllHidden" xml:space="preserve">
+    <value>所有幽灵设备最近都使用过。关闭上方的筛选选项即可显示这些设备。</value>
+  </data>
+  <data name="GhostDevices_Remove" xml:space="preserve">
+    <value>移除(&amp;R)</value>
+  </data>
+  <data name="Status_Scanning_Ghost_Devices" xml:space="preserve">
+    <value>正在扫描幽灵设备...</value>
+  </data>
+  <data name="Status_Removing_Ghost_Devices" xml:space="preserve">
+    <value>正在移除幽灵设备...</value>
+  </data>
+  <data name="Message_No_Ghost_Devices" xml:space="preserve">
+    <value>未找到幽灵设备。</value>
+  </data>
+  <data name="Message_Confirm_Remove_Ghost_Devices" xml:space="preserve">
+    <value>是否移除 {0} 个幽灵设备？此操作无法撤销。</value>
+  </data>
+  <data name="Message_Remove_Ghost_Devices_Success" xml:space="preserve">
+    <value>已移除 {0} 个幽灵设备。</value>
+  </data>
+  <data name="Message_Remove_Ghost_Devices_Error" xml:space="preserve">
+    <value>无法移除 {0} 个幽灵设备（共 {1} 个）：</value>
+  </data>
+  <data name="Check_Show_Only_Selected_Drivers" xml:space="preserve">
+    <value>Show only selected drivers</value>
+  </data>
+  <data name="Status_Adding_Driver" xml:space="preserve">
+    <value>Adding {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped_Detail" xml:space="preserve">
+    <value>Skipped {0} (already in driver store).</value>
+  </data>
+  <data name="Status_Exporting_Driver" xml:space="preserve">
+    <value>Exporting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Check_Select_WinPE_Drivers" xml:space="preserve">
+    <value>Select WinPE drivers</value>
+  </data>
+  <data name="Message_Drivers_All_Skipped" xml:space="preserve">
+    <value>No packages added. Skipped {0} duplicate(s).</value>
+  </data>
+  <data name="Message_Drivers_Added_Installed_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) and installed to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Status_Deleting_Driver" xml:space="preserve">
+    <value>Deleting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped" xml:space="preserve">
+    <value>Package {0} was not added (already in driver store).</value>
+  </data>
+  <data name="Message_Drivers_Added_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Message_No_WinPE_Drivers_Found" xml:space="preserve">
+    <value>No WinPE-compatible drivers were found.</value>
+  </data>
+</root>

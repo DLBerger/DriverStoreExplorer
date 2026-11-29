@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -11,6 +12,20 @@ namespace Rapr.Tests.Utils
     [TestClass()]
     public class PnpUtilTests
     {
+        [TestMethod]
+        [DataRow(false, @"C:\Driver packages\Example Driver.inf", "/a \"Example Driver.inf\"")]
+        [DataRow(true, @"C:\Driver packages\Example Driver.inf", "/i /a \"Example Driver.inf\"")]
+        [DataRow(false, @"C:\Drivers\driver.inf", "/a \"driver.inf\"")]
+        [DataRow(true, @"C:\Drivers\driver.inf", "/i /a \"driver.inf\"")]
+        public void AddArgumentsKeepTheInfFilenameAsOneArgument(bool install, string path, string expectedArguments)
+        {
+            var getArguments = (Func<string, bool, string>)typeof(PnpUtil)
+                .GetMethod("GetAddArguments", BindingFlags.Static | BindingFlags.NonPublic)
+                .CreateDelegate(typeof(Func<string, bool, string>));
+
+            Assert.AreEqual(expectedArguments, getArguments(path, install));
+        }
+
         private const string EnglishPnpUtilEnumerateOutput = @"Microsoft PnP Utility
 
 Published name :            oem4.inf
@@ -1016,6 +1031,35 @@ oem47.inf
             Assert.AreEqual(new DateTime(2012, 12, 17, 0, 0, 0, DateTimeKind.Unspecified), entries[1].DriverDate);
             Assert.AreEqual(new Version(9, 0, 0, 1287), entries[1].DriverVersion);
             Assert.AreEqual("Microsoft Windows Hardware Compatibility Publisher", entries[1].DriverSignerName);
+        }
+
+        [TestMethod()]
+        public void ConsecutiveBlankLinesDoNotAddEmptyEntries()
+        {
+            string output = string.Join("\r\n", new[]
+            {
+                "Microsoft PnP Utility",
+                "",
+                "Published name :            oem4.inf",
+                "Driver package provider :   Microsoft",
+                "Class :                     Human Interface Devices",
+                "Driver date and version :   11/06/2015 9.9.114.0",
+                "Signer name :               Microsoft Windows Hardware Compatibility Publisher",
+                "",
+                "",
+                "Published name :            oem18.inf",
+                "Driver package provider :   Intel",
+                "Class :                     System devices",
+                "Driver date and version :   12/17/2012 9.0.0.1287",
+                "Signer name :               Microsoft Windows Hardware Compatibility Publisher",
+                "",
+            });
+
+            List<DriverStoreEntry> entries = PnpUtil.ParsePnpUtilEnumerateResult(output);
+
+            Assert.HasCount(2, entries);
+            Assert.AreEqual("oem4.inf", entries[0].DriverPublishedName);
+            Assert.AreEqual("oem18.inf", entries[1].DriverPublishedName);
         }
 
         [TestMethod()]

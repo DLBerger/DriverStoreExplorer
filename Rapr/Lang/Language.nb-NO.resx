@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -279,6 +279,12 @@ Lisens:
   <data name="Dialog_Export_Filters" xml:space="preserve">
     <value>CSV-filer | *.csv</value>
   </data>
+  <data name="Status_Adding_Package" xml:space="preserve">
+    <value>Legger til driverpakke ...</value>
+  </data>
+  <data name="Status_Deleting_Packages" xml:space="preserve">
+    <value>Sletter driverpakke(r) ...</value>
+  </data>
   <data name="Message_Delete_Package" xml:space="preserve">
     <value>Fjernet {0} ({1}) fra driverlageret.</value>
     <comment>{0} - Placeholder for inf package file
@@ -428,7 +434,12 @@ Lisens:
   <data name="Message_Export_Drivers_Success" xml:space="preserve">
     <value>Eksporteringen av driverpakker var vellykket.</value>
   </data>
-  
+  <data name="Status_Exporting_All_Drivers" xml:space="preserve">
+    <value>Eksporterer alle driverpakker ...</value>
+  </data>
+  <data name="Status_Exporting_Drivers" xml:space="preserve">
+    <value>Eksporterer driverpakke(r) ...</value>
+  </data>
   <data name="Button_Cancel" xml:space="preserve">
     <value>&amp;Avbryt</value>
   </data>
@@ -484,7 +495,7 @@ Lisens:
     <value>Eksporter listen over de valgte driverne</value>
   </data>
   <data name="Menu_Options_IncludeBootCritical" xml:space="preserve">
-    <value>Inkluder oppstartkritiske drivere i gamle drivere</value>
+    <value>Inkluder oppstartkritiske drivere i gamle og ubrukte drivere</value>
   </data>
   <data name="Dialog_Select_Offline_Store_Title" xml:space="preserve">
     <value>Velg katalogen som inneholder Windows-mappen (ikke Windows-mappen selv)</value>
@@ -511,4 +522,136 @@ Vennligst velg rotkatalogen til en Windows-installasjon eller -bilde (katalogen 
   <data name="Update_Failed" xml:space="preserve">
     <value>(Oppdatering mislyktes: {0})</value>
     <comment>{0} - Placeholder for error message</comment>
-  </data></root>
+  </data>
+  <data name="Button_Select_Unused" xml:space="preserve">
+    <value>Velg &amp;ubrukte driver(e)</value>
+  </data>
+  <data name="Context_Select_Unused" xml:space="preserve">
+    <value>Velg &amp;ubrukte drivere</value>
+  </data>
+  <data name="Message_No_Unused_Drivers_Found" xml:space="preserve">
+    <value>Ingen drivere uten en eksisterende enhet ble funnet.</value>
+  </data>
+  <data name="Message_Select_Unused_Drivers_Warning" xml:space="preserve">
+    <value>«Velg ubrukte driver(e)» velger drivere uten en tilknyttet enhet, ikke drivere som er bekreftet trygge å slette.
+Viktige drivere for antivirus, nettverk, skrivere og annen programvare kan også bli valgt.
+Hvis du sletter dem, kan programvare eller enheter slutte å fungere. Gå gjennom utvalget og sikkerhetskopier driverne før sletting.
+Oppstartkritiske drivere velges ikke med mindre du inkluderer dem i «Innstillinger»-menyen.
+
+Vil du fortsette å velge drivere?</value>
+  </data>
+  <data name="Message_Close_During_Operation" xml:space="preserve">
+    <value>En operasjon pågår fortsatt. Hvis du lukker nå, kan den bli ufullført. Vil du lukke likevel?</value>
+  </data>
+  <data name="Status_Review_Unused_Drivers" xml:space="preserve">
+    <value>De valgte driverne kan fortsatt være nødvendige. Gå gjennom og sikkerhetskopier driverne før sletting.</value>
+  </data>
+  <data name="Menu_Options_WarnBeforeSelectingUnusedDrivers" xml:space="preserve">
+    <value>Advar før ubrukte drivere velges</value>
+  </data>
+  <data name="Menu_Options_ShowDetailsPane" xml:space="preserve">
+    <value>Vis detaljpanel</value>
+  </data>
+  <data name="Details_Title" xml:space="preserve">
+    <value>Detaljer</value>
+  </data>
+  <data name="Details_Empty" xml:space="preserve">
+    <value>Velg en pakke for å se detaljene.</value>
+  </data>
+  <data name="Details_Folder" xml:space="preserve">
+    <value>Mappe</value>
+  </data>
+  <data name="Details_Tag_Old_Version" xml:space="preserve">
+    <value>Eldre versjon</value>
+  </data>
+  <data name="Details_Tag_No_Device" xml:space="preserve">
+    <value>Ingen enhet</value>
+  </data>
+  <data name="Details_Tag_Boot_Critical" xml:space="preserve">
+    <value>Kritisk for oppstart</value>
+  </data>
+  <data name="Details_Tag_Extension" xml:space="preserve">
+    <value>Utvidelse</value>
+  </data>
+  <data name="Details_Newer_Installed" xml:space="preserve">
+    <value>En nyere versjon, {0}, er installert.</value>
+  </data>
+  <data name="Details_Newer_In_Use" xml:space="preserve">
+    <value>En nyere versjon, {0}, brukes av {1}.</value>
+  </data>
+  <data name="Details_In_Use" xml:space="preserve">
+    <value>Brukes av {0}.</value>
+  </data>
+  <data name="Details_Device_Not_Present" xml:space="preserve">
+    <value>Installert for {0}, som ikke er tilkoblet nå.</value>
+  </data>
+  <data name="Details_No_Device" xml:space="preserve">
+    <value>Ingen enhet bruker denne pakken. Den kan fortsatt trengs for maskinvare du kobler til senere.</value>
+  </data>
+  <data name="Details_Boot_Critical" xml:space="preserve">
+    <value>Windows kan trenge denne driveren for å starte.</value>
+  </data>
+  <data name="Column_DriverFiles" xml:space="preserve">
+    <value>Driverfiler</value>
+  </data>
+  <data name="Filter_Filtering" xml:space="preserve">
+    <value>Filtrering</value>
+  </data>
+  <data name="Filter_ClearAllFilters" xml:space="preserve">
+    <value>Fjern alle filtre</value>
+  </data>
+  <data name="Filter_Apply" xml:space="preserve">
+    <value>Bruk</value>
+  </data>
+  <data name="Filter_SelectAll" xml:space="preserve">
+    <value>Velg alle</value>
+  </data>
+  <data name="Details_Folder_Open_Hint" xml:space="preserve">
+    <value>Ctrl+klikk for å åpne</value>
+  </data>
+  <data name="Menu_Options_Theme" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Bruk Windows-innstillingen</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Lyst</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Mørkt</value>
+  </data>
+  <data name="Check_Show_Only_Selected_Drivers" xml:space="preserve">
+    <value>Show only selected drivers</value>
+  </data>
+  <data name="Status_Adding_Driver" xml:space="preserve">
+    <value>Adding {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped_Detail" xml:space="preserve">
+    <value>Skipped {0} (already in driver store).</value>
+  </data>
+  <data name="Status_Exporting_Driver" xml:space="preserve">
+    <value>Exporting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Check_Select_WinPE_Drivers" xml:space="preserve">
+    <value>Select WinPE drivers</value>
+  </data>
+  <data name="Message_Drivers_All_Skipped" xml:space="preserve">
+    <value>No packages added. Skipped {0} duplicate(s).</value>
+  </data>
+  <data name="Message_Drivers_Added_Installed_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) and installed to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Status_Deleting_Driver" xml:space="preserve">
+    <value>Deleting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped" xml:space="preserve">
+    <value>Package {0} was not added (already in driver store).</value>
+  </data>
+  <data name="Message_Drivers_Added_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Message_No_WinPE_Drivers_Found" xml:space="preserve">
+    <value>No WinPE-compatible drivers were found.</value>
+  </data>
+</root>

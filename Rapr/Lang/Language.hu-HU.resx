@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -279,6 +279,12 @@ Licensz:
   <data name="Dialog_Export_Filters" xml:space="preserve">
     <value>CSV fájlok | *.csv</value>
   </data>
+  <data name="Status_Adding_Package" xml:space="preserve">
+    <value>Illesztőprogram-csomag hozzáadása ...</value>
+  </data>
+  <data name="Status_Deleting_Packages" xml:space="preserve">
+    <value>Illesztőprogram-csomag(ok) törlése...</value>
+  </data>
   <data name="Message_Delete_Package" xml:space="preserve">
     <value>Eltávolítottuk {0} ({1}) az illesztőprogramtárból.</value>
     <comment>{0} - Placeholder for inf package file
@@ -428,7 +434,12 @@ Licensz:
   <data name="Message_Export_Drivers_Success" xml:space="preserve">
     <value>Az Illesztőprogram-csomagok exportálása sikerült.</value>
   </data>
-  
+  <data name="Status_Exporting_All_Drivers" xml:space="preserve">
+    <value>Az összes illesztőprogram-csomag exportálása...</value>
+  </data>
+  <data name="Status_Exporting_Drivers" xml:space="preserve">
+    <value>Illesztőprogram-csomag(ok) exportálása...</value>
+  </data>
   <data name="Button_Cancel" xml:space="preserve">
     <value>&amp;Mégse</value>
   </data>
@@ -457,7 +468,7 @@ Licensz:
     <value>DISM használata</value>
   </data>
   <data name="Menu_Options_IncludeBootCritical" xml:space="preserve">
-    <value>Rendszerindításhoz kritikus illesztőprogramok belefoglalása a régi illesztőprogramokba</value>
+    <value>Rendszerindításhoz kritikus illesztőprogramok belefoglalása a régi és a nem használt illesztőprogramokba</value>
   </data>
   <data name="Message_Type_Here_To_Search" xml:space="preserve">
     <value>Kezdjen ide írni a kereséshez</value>
@@ -511,4 +522,136 @@ Kérjük válassza ki egy Windows telepítés vagy kép gyökérkönyvtárát (a
   <data name="Update_Failed" xml:space="preserve">
     <value>(Frissítés sikertelen: {0})</value>
     <comment>{0} - Placeholder for error message</comment>
-  </data></root>
+  </data>
+  <data name="Button_Select_Unused" xml:space="preserve">
+    <value>Nem &amp;használt illesztőprogram(ok) kiválasztása</value>
+  </data>
+  <data name="Context_Select_Unused" xml:space="preserve">
+    <value>Nem &amp;használt illesztőprogramok kijelölése</value>
+  </data>
+  <data name="Message_No_Unused_Drivers_Found" xml:space="preserve">
+    <value>Nem találhatók meglévő eszköz nélküli illesztőprogramok.</value>
+  </data>
+  <data name="Message_Select_Unused_Drivers_Warning" xml:space="preserve">
+    <value>A „Nem használt illesztőprogram(ok) kiválasztása” a társított eszköz nélküli illesztőprogramokat választja ki, nem azokat, amelyekről bizonyított, hogy biztonságosan törölhetők.
+Nélkülözhetetlen vírusirtó-, hálózati, nyomtató- és más szoftverekhez tartozó illesztőprogramok is kiválasztásra kerülhetnek.
+Törlésük a szoftverek vagy eszközök hibás működését okozhatja. Ellenőrizze a kijelölést, és készítsen biztonsági másolatot az illesztőprogramokról a törlés előtt.
+A rendszerindításhoz kritikus illesztőprogramok csak akkor kerülnek kiválasztásra, ha a „Beállítások” menüben belefoglalja őket.
+
+Folytatja az illesztőprogramok kiválasztását?</value>
+  </data>
+  <data name="Message_Close_During_Operation" xml:space="preserve">
+    <value>Egy művelet még folyamatban van. Ha most bezárja, előfordulhat, hogy nem fejeződik be. Mégis bezárja?</value>
+  </data>
+  <data name="Status_Review_Unused_Drivers" xml:space="preserve">
+    <value>A kijelölt illesztőprogramokra továbbra is szükség lehet. Törlés előtt ellenőrizze őket, és készítsen róluk biztonsági másolatot.</value>
+  </data>
+  <data name="Menu_Options_WarnBeforeSelectingUnusedDrivers" xml:space="preserve">
+    <value>Figyelmeztetés a nem használt illesztőprogramok kijelölése előtt</value>
+  </data>
+  <data name="Menu_Options_ShowDetailsPane" xml:space="preserve">
+    <value>Részletek panel megjelenítése</value>
+  </data>
+  <data name="Details_Title" xml:space="preserve">
+    <value>Részletek</value>
+  </data>
+  <data name="Details_Empty" xml:space="preserve">
+    <value>Válasszon ki egy csomagot a részletek megtekintéséhez.</value>
+  </data>
+  <data name="Details_Folder" xml:space="preserve">
+    <value>Mappa</value>
+  </data>
+  <data name="Details_Tag_Old_Version" xml:space="preserve">
+    <value>Régebbi verzió</value>
+  </data>
+  <data name="Details_Tag_No_Device" xml:space="preserve">
+    <value>Nincs eszköz</value>
+  </data>
+  <data name="Details_Tag_Boot_Critical" xml:space="preserve">
+    <value>Rendszerindítás kritikus</value>
+  </data>
+  <data name="Details_Tag_Extension" xml:space="preserve">
+    <value>Bővítmény</value>
+  </data>
+  <data name="Details_Newer_Installed" xml:space="preserve">
+    <value>Egy újabb verzió ({0}) telepítve van.</value>
+  </data>
+  <data name="Details_Newer_In_Use" xml:space="preserve">
+    <value>Egy újabb verziót ({0}) a következő használja: {1}.</value>
+  </data>
+  <data name="Details_In_Use" xml:space="preserve">
+    <value>Használja: {0}.</value>
+  </data>
+  <data name="Details_Device_Not_Present" xml:space="preserve">
+    <value>Telepítve ehhez: {0}, amely most nincs csatlakoztatva.</value>
+  </data>
+  <data name="Details_No_Device" xml:space="preserve">
+    <value>Egyetlen eszköz sem használja ezt a csomagot. Még szükség lehet rá a később csatlakoztatott hardverhez.</value>
+  </data>
+  <data name="Details_Boot_Critical" xml:space="preserve">
+    <value>Lehet, hogy a Windowsnak szüksége van erre az illesztőprogramra az indításhoz.</value>
+  </data>
+  <data name="Column_DriverFiles" xml:space="preserve">
+    <value>Illesztőprogram-fájlok</value>
+  </data>
+  <data name="Filter_Filtering" xml:space="preserve">
+    <value>Szűrés</value>
+  </data>
+  <data name="Filter_ClearAllFilters" xml:space="preserve">
+    <value>Összes szűrő törlése</value>
+  </data>
+  <data name="Filter_Apply" xml:space="preserve">
+    <value>Alkalmaz</value>
+  </data>
+  <data name="Filter_SelectAll" xml:space="preserve">
+    <value>Összes kijelölése</value>
+  </data>
+  <data name="Details_Folder_Open_Hint" xml:space="preserve">
+    <value>Ctrl+kattintás a megnyitáshoz</value>
+  </data>
+  <data name="Menu_Options_Theme" xml:space="preserve">
+    <value>Téma</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>A Windows beállításának használata</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Világos</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Sötét</value>
+  </data>
+  <data name="Check_Show_Only_Selected_Drivers" xml:space="preserve">
+    <value>Show only selected drivers</value>
+  </data>
+  <data name="Status_Adding_Driver" xml:space="preserve">
+    <value>Adding {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped_Detail" xml:space="preserve">
+    <value>Skipped {0} (already in driver store).</value>
+  </data>
+  <data name="Status_Exporting_Driver" xml:space="preserve">
+    <value>Exporting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Check_Select_WinPE_Drivers" xml:space="preserve">
+    <value>Select WinPE drivers</value>
+  </data>
+  <data name="Message_Drivers_All_Skipped" xml:space="preserve">
+    <value>No packages added. Skipped {0} duplicate(s).</value>
+  </data>
+  <data name="Message_Drivers_Added_Installed_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) and installed to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Status_Deleting_Driver" xml:space="preserve">
+    <value>Deleting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped" xml:space="preserve">
+    <value>Package {0} was not added (already in driver store).</value>
+  </data>
+  <data name="Message_Drivers_Added_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Message_No_WinPE_Drivers_Found" xml:space="preserve">
+    <value>No WinPE-compatible drivers were found.</value>
+  </data>
+</root>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -270,6 +270,12 @@ Licencia:
   <data name="Dialog_Export_Filters" xml:space="preserve">
     <value>Archivos CSV | *.csv</value>
   </data>
+  <data name="Status_Adding_Package" xml:space="preserve">
+    <value>Agregando paquete de controlador...</value>
+  </data>
+  <data name="Status_Deleting_Packages" xml:space="preserve">
+    <value>Borrando paquete(es) de controlador(es)...</value>
+  </data>
   <data name="Message_Delete_Package" xml:space="preserve">
     <value>Borrados {0} ({1}) del almacén de controladores.</value>
     <comment>{0} - Placeholder for inf package file
@@ -413,7 +419,12 @@ Licencia:
   <data name="Message_Export_Drivers_Success" xml:space="preserve">
     <value>Exportación de paquetes de controladores lograda.</value>
   </data>
-  
+  <data name="Status_Exporting_All_Drivers" xml:space="preserve">
+    <value>Exportando todos los paquetes de controladores...</value>
+  </data>
+  <data name="Status_Exporting_Drivers" xml:space="preserve">
+    <value>Exportando parquete(es) de controlador(es)...</value>
+  </data>
   <data name="Button_Cancel" xml:space="preserve">
     <value>&amp;Cancelar</value>
   </data>
@@ -484,7 +495,7 @@ Licencia:
     <value>Escribe aquí para buscar</value>
   </data>
   <data name="Menu_Options_IncludeBootCritical" xml:space="preserve">
-    <value>Incluir críticos de arranque en controladores antiguos</value>
+    <value>Incluir críticos de arranque en controladores antiguos y sin usar</value>
   </data>
   <data name="Dialog_Select_Offline_Store_Title" xml:space="preserve">
     <value>Selecciona el directorio que contiene la carpeta Windows (no la carpeta Windows en sí)</value>
@@ -511,4 +522,136 @@ Por favor selecciona el directorio raíz de una instalación o imagen de Windows
   <data name="Update_Failed" xml:space="preserve">
     <value>(Error de actualización: {0})</value>
     <comment>{0} - Placeholder for error message</comment>
-  </data></root>
+  </data>
+  <data name="Button_Select_Unused" xml:space="preserve">
+    <value>Seleccionar controlador(es) sin &amp;usar</value>
+  </data>
+  <data name="Context_Select_Unused" xml:space="preserve">
+    <value>Seleccionar controladores sin &amp;usar</value>
+  </data>
+  <data name="Message_No_Unused_Drivers_Found" xml:space="preserve">
+    <value>No se encontraron controladores sin un dispositivo existente.</value>
+  </data>
+  <data name="Message_Select_Unused_Drivers_Warning" xml:space="preserve">
+    <value>«Seleccionar controlador(es) sin usar» selecciona controladores sin un dispositivo asociado, no controladores que se haya demostrado que se pueden borrar de forma segura.
+También pueden seleccionarse controladores esenciales de antivirus, redes, impresoras y otros programas.
+Borrarlos puede hacer que los programas o dispositivos dejen de funcionar. Revise la selección y haga una copia de seguridad de los controladores antes de borrarlos.
+Los controladores críticos de arranque no se seleccionan salvo que los incluya en el menú «Opciones».
+
+¿Continuar con la selección de controladores?</value>
+  </data>
+  <data name="Message_Close_During_Operation" xml:space="preserve">
+    <value>Todavía hay una operación en curso. Si cierra ahora, puede quedar sin terminar. ¿Cerrar de todos modos?</value>
+  </data>
+  <data name="Status_Review_Unused_Drivers" xml:space="preserve">
+    <value>Los controladores seleccionados podrían seguir siendo necesarios. Revíselos y haga una copia de seguridad antes de borrarlos.</value>
+  </data>
+  <data name="Menu_Options_WarnBeforeSelectingUnusedDrivers" xml:space="preserve">
+    <value>Advertir antes de seleccionar controladores sin usar</value>
+  </data>
+  <data name="Menu_Options_ShowDetailsPane" xml:space="preserve">
+    <value>Mostrar panel de detalles</value>
+  </data>
+  <data name="Details_Title" xml:space="preserve">
+    <value>Detalles</value>
+  </data>
+  <data name="Details_Empty" xml:space="preserve">
+    <value>Selecciona un paquete para ver sus detalles.</value>
+  </data>
+  <data name="Details_Folder" xml:space="preserve">
+    <value>Carpeta</value>
+  </data>
+  <data name="Details_Folder_Open_Hint" xml:space="preserve">
+    <value>Ctrl+clic para abrir</value>
+  </data>
+  <data name="Details_Tag_Old_Version" xml:space="preserve">
+    <value>Versión antigua</value>
+  </data>
+  <data name="Details_Tag_No_Device" xml:space="preserve">
+    <value>Sin dispositivo</value>
+  </data>
+  <data name="Details_Tag_Boot_Critical" xml:space="preserve">
+    <value>Crítico de arranque</value>
+  </data>
+  <data name="Details_Tag_Extension" xml:space="preserve">
+    <value>Extensión</value>
+  </data>
+  <data name="Details_Newer_Installed" xml:space="preserve">
+    <value>Hay una versión más nueva instalada: {0}.</value>
+  </data>
+  <data name="Details_Newer_In_Use" xml:space="preserve">
+    <value>Una versión más nueva, {0}, está en uso por {1}.</value>
+  </data>
+  <data name="Details_In_Use" xml:space="preserve">
+    <value>En uso por {0}.</value>
+  </data>
+  <data name="Details_Device_Not_Present" xml:space="preserve">
+    <value>Instalado para {0}, que ahora no está conectado.</value>
+  </data>
+  <data name="Details_No_Device" xml:space="preserve">
+    <value>Ningún dispositivo usa este paquete. Puede seguir siendo necesario para hardware que conectes más adelante.</value>
+  </data>
+  <data name="Details_Boot_Critical" xml:space="preserve">
+    <value>Windows puede necesitar este controlador para arrancar.</value>
+  </data>
+  <data name="Column_DriverFiles" xml:space="preserve">
+    <value>Archivos del controlador</value>
+  </data>
+  <data name="Filter_Filtering" xml:space="preserve">
+    <value>Filtrado</value>
+  </data>
+  <data name="Filter_ClearAllFilters" xml:space="preserve">
+    <value>Borrar todos los filtros</value>
+  </data>
+  <data name="Filter_Apply" xml:space="preserve">
+    <value>Aplicar</value>
+  </data>
+  <data name="Filter_SelectAll" xml:space="preserve">
+    <value>Seleccionar todo</value>
+  </data>
+  <data name="Menu_Options_Theme" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Usar la configuración de Windows</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Claro</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Oscuro</value>
+  </data>
+  <data name="Check_Show_Only_Selected_Drivers" xml:space="preserve">
+    <value>Show only selected drivers</value>
+  </data>
+  <data name="Status_Adding_Driver" xml:space="preserve">
+    <value>Adding {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped_Detail" xml:space="preserve">
+    <value>Skipped {0} (already in driver store).</value>
+  </data>
+  <data name="Status_Exporting_Driver" xml:space="preserve">
+    <value>Exporting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Check_Select_WinPE_Drivers" xml:space="preserve">
+    <value>Select WinPE drivers</value>
+  </data>
+  <data name="Message_Drivers_All_Skipped" xml:space="preserve">
+    <value>No packages added. Skipped {0} duplicate(s).</value>
+  </data>
+  <data name="Message_Drivers_Added_Installed_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) and installed to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Status_Deleting_Driver" xml:space="preserve">
+    <value>Deleting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped" xml:space="preserve">
+    <value>Package {0} was not added (already in driver store).</value>
+  </data>
+  <data name="Message_Drivers_Added_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Message_No_WinPE_Drivers_Found" xml:space="preserve">
+    <value>No WinPE-compatible drivers were found.</value>
+  </data>
+</root>

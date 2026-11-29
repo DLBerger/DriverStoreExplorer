@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -132,6 +132,9 @@
   <data name="Button_Select_Old" xml:space="preserve">
     <value>Wybierz przestarzałe sterowniki</value>
   </data>
+  <data name="Button_Select_Unused" xml:space="preserve">
+    <value>Wybierz &amp;nieużywane sterowniki</value>
+  </data>
   <data name="Check_Force_Delete" xml:space="preserve">
     <value>Wymuś usunięcie</value>
   </data>
@@ -162,9 +165,6 @@
   <data name="Column_Version" xml:space="preserve">
     <value>Wersja sterownika</value>
   </data>
-  <data name="Column_InstallDate" xml:space="preserve">
-    <value>Data Instalacji</value>
-  </data>
   <data name="Context_Delete" xml:space="preserve">
     <value>Usuń</value>
   </data>
@@ -186,6 +186,9 @@
   <data name="Context_Select_Old" xml:space="preserve">
     <value>Zaznacz przestarzałe sterowniki</value>
   </data>
+  <data name="Context_Select_Unused" xml:space="preserve">
+    <value>Wybierz &amp;nieużywane sterowniki</value>
+  </data>
   <data name="Message_Delete_Multiple_Packages" xml:space="preserve">
     <value>Zamierzasz usunąć pakiety sterowników {0}.</value>
     <comment>{0} - Placeholder for number of packages</comment>
@@ -202,7 +205,7 @@
     <value>Ta aplikacja nie działa z systemami starszymi niż Windows Vista.</value>
   </data>
   <data name="Message_Sure" xml:space="preserve">
-    <value>Jesteś pewien?</value>
+    <value>Czy na pewno?</value>
   </data>
   <data name="Message_Title_Warning" xml:space="preserve">
     <value>Ostrzeżenie</value>
@@ -217,10 +220,10 @@
     <value>Gotowy</value>
   </data>
   <data name="Status_Packages_Found" xml:space="preserve">
-    <value>Znaleziono {0} pakiet(ów) sterowników</value>
+    <value>Znalezione pakiety sterowników: {0}</value>
   </data>
   <data name="Tip_Driver_In_Use" xml:space="preserve">
-    <value>[INFO: Sterownik może być wciąż w użyciu. Użyj funkcji wymuszonego usunięcia]</value>
+    <value>[INFO: sterownik może być wciąż w użyciu. Użyj funkcji wymuszonego usunięcia]</value>
   </data>
   <data name="Menu_Help" xml:space="preserve">
     <value>Pomoc</value>
@@ -238,7 +241,7 @@
     <value>Wyjdź</value>
   </data>
   <data name="Menu_File_View_Logs" xml:space="preserve">
-    <value>Wyświetl logi</value>
+    <value>Wyświetl dzienniki</value>
   </data>
   <data name="Date_Format" xml:space="preserve">
     <value>{0:d}</value>
@@ -282,13 +285,19 @@ Licencja użytkowania:
   <data name="Dialog_Export_Filters" xml:space="preserve">
     <value>Pliki CSV | *.csv</value>
   </data>
+  <data name="Status_Adding_Package" xml:space="preserve">
+    <value>Dodawanie pakietu sterownika...</value>
+  </data>
+  <data name="Status_Deleting_Packages" xml:space="preserve">
+    <value>Usuwanie pakietów sterowników...</value>
+  </data>
   <data name="Message_Delete_Package" xml:space="preserve">
     <value>Usunięto {0} ({1}) z magazynu sterowników.</value>
     <comment>{0} - Placeholder for inf package file
 {1} - Placeholder for oem inf file</comment>
   </data>
   <data name="Message_Delete_Packages" xml:space="preserve">
-    <value>Usunięto {0} pakiet(y/ów) z magazynu sterowników.</value>
+    <value>Usunięte pakiety z magazynu sterowników: {0}.</value>
     <comment>{0} - Placeholder for number of packages</comment>
   </data>
   <data name="Message_Delete_Package_Error" xml:space="preserve">
@@ -308,7 +317,7 @@ Licencja użytkowania:
     <comment>{0} - Placeholder for path to inf</comment>
   </data>
   <data name="Message_Log_File_NotFound" xml:space="preserve">
-    <value>Nie znaleziono pliku log.</value>
+    <value>Nie znaleziono pliku dziennika.</value>
   </data>
   <data name="Message_Error" xml:space="preserve">
     <value>Błąd</value>
@@ -322,7 +331,7 @@ Licencja użytkowania:
     <comment>{0} - Placeholder for error message</comment>
   </data>
   <data name="Status_Selected_Drivers" xml:space="preserve">
-    <value>Wybrano {0} sterownik(i/ów). Rozmiar całkowity: {1}.</value>
+    <value>Wybrane sterowniki: {0}. Rozmiar całkowity: {1}.</value>
     <comment>{0} - Placeholder for number of selected Drivers
 {1} - Placeholder for disk space</comment>
   </data>
@@ -370,6 +379,18 @@ Licencja użytkowania:
   <data name="About_Download" xml:space="preserve">
     <value>Pobierz</value>
   </data>
+  <data name="About_Update" xml:space="preserve">
+    <value>Aktualizuj</value>
+  </data>
+  <data name="Update_Downloading" xml:space="preserve">
+    <value>(Pobieranie v{0}... {1}%)</value>
+    <comment>{0} - Placeholder for version number
+{1} - Placeholder for download percentage</comment>
+  </data>
+  <data name="Update_Failed" xml:space="preserve">
+    <value>(Aktualizacja nie powiodła się: {0})</value>
+    <comment>{0} - Placeholder for error message</comment>
+  </data>
   <data name="Message_Scanning_Driver_Store" xml:space="preserve">
     <value>Skanowanie magazynu sterowników...</value>
   </data>
@@ -411,7 +432,7 @@ Licencja użytkowania:
     <comment>{0} - Placeholder for path to inf</comment>
   </data>
   <data name="Button_Export_Drivers" xml:space="preserve">
-    <value>Eksportuj sterownik(i)</value>
+    <value>Eksportuj sterowniki</value>
   </data>
   <data name="Context_Export_Driver" xml:space="preserve">
     <value>Eksportuj sterownik</value>
@@ -431,7 +452,12 @@ Licencja użytkowania:
   <data name="Message_Export_Drivers_Success" xml:space="preserve">
     <value>Eksport pakietów sterowników powiódł się.</value>
   </data>
-  
+  <data name="Status_Exporting_All_Drivers" xml:space="preserve">
+    <value>Eksportowanie wszystkich pakietów sterowników...</value>
+  </data>
+  <data name="Status_Exporting_Drivers" xml:space="preserve">
+    <value>Eksportowanie pakietu(ów) sterowników...</value>
+  </data>
   <data name="Button_Cancel" xml:space="preserve">
     <value>Anuluj</value>
   </data>
@@ -446,6 +472,9 @@ Licencja użytkowania:
   </data>
   <data name="Column_Extension_Id" xml:space="preserve">
     <value>Identyfikator rozszerzenia</value>
+  </data>
+  <data name="Column_InstallDate" xml:space="preserve">
+    <value>Data instalacji</value>
   </data>
   <data name="Menu_Options" xml:space="preserve">
     <value>Opcje</value>
@@ -484,7 +513,7 @@ Licencja użytkowania:
     <value>Eksportuj wybraną listę sterowników</value>
   </data>
   <data name="Menu_Options_IncludeBootCritical" xml:space="preserve">
-    <value>Uwzględnij sterowniki krytyczne rozruchu w starych sterownikach</value>
+    <value>Uwzględnij sterowniki krytyczne rozruchu w starych i nieużywanych sterownikach</value>
   </data>
   <data name="Dialog_Select_Offline_Store_Title" xml:space="preserve">
     <value>Wybierz katalog zawierający folder Windows (nie sam folder Windows)</value>
@@ -500,15 +529,129 @@ Proszę wybrać katalog główny instalacji lub obrazu Windows (katalog zawieraj
   <data name="Message_No_Old_Drivers_Found" xml:space="preserve">
     <value>Nie znaleziono starych sterowników do wyboru.</value>
   </data>
-  <data name="About_Update" xml:space="preserve">
-    <value>Aktualizuj</value>
+  <data name="Message_No_Unused_Drivers_Found" xml:space="preserve">
+    <value>Nie znaleziono sterowników dla nieistniejących urządzeń.</value>
   </data>
-  <data name="Update_Downloading" xml:space="preserve">
-    <value>(Pobieranie v{0}... {1}%)</value>
-    <comment>{0} - Placeholder for version number
-{1} - Placeholder for download percentage</comment>
+  <data name="Message_Select_Unused_Drivers_Warning" xml:space="preserve">
+    <value>Opcja „Wybierz nieużywane sterowniki” wybiera sterowniki bez powiązanego urządzenia, a nie sterowniki, których bezpieczne usunięcie zostało potwierdzone.
+Mogą zostać wybrane również niezbędne sterowniki programów antywirusowych, sieci, drukarek i innego oprogramowania.
+Ich usunięcie może spowodować nieprawidłowe działanie oprogramowania lub urządzeń. Sprawdź wybór i wykonaj kopię zapasową sterowników przed ich usunięciem.
+Sterowniki krytyczne rozruchu nie są wybierane, chyba że uwzględnisz je w menu „Opcje”.
+
+Czy kontynuować wybieranie sterowników?</value>
   </data>
-  <data name="Update_Failed" xml:space="preserve">
-    <value>(Aktualizacja nie powiodła się: {0})</value>
-    <comment>{0} - Placeholder for error message</comment>
-  </data></root>
+  <data name="Message_Close_During_Operation" xml:space="preserve">
+    <value>Operacja jest nadal w toku. Zamknięcie teraz może spowodować, że nie zostanie ukończona. Czy mimo to zamknąć?</value>
+  </data>
+  <data name="Status_Review_Unused_Drivers" xml:space="preserve">
+    <value>Wybrane sterowniki mogą być nadal potrzebne. Sprawdź je i wykonaj kopię zapasową przed usunięciem.</value>
+  </data>
+  <data name="Menu_Options_WarnBeforeSelectingUnusedDrivers" xml:space="preserve">
+    <value>Ostrzegaj przed wybraniem nieużywanych sterowników</value>
+  </data>
+  <data name="Menu_Options_ShowDetailsPane" xml:space="preserve">
+    <value>Pokaż panel szczegółów</value>
+  </data>
+  <data name="Details_Title" xml:space="preserve">
+    <value>Szczegóły</value>
+  </data>
+  <data name="Details_Empty" xml:space="preserve">
+    <value>Wybierz pakiet, aby zobaczyć jego szczegóły.</value>
+  </data>
+  <data name="Details_Folder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="Details_Tag_Old_Version" xml:space="preserve">
+    <value>Starsza wersja</value>
+  </data>
+  <data name="Details_Tag_No_Device" xml:space="preserve">
+    <value>Brak urządzenia</value>
+  </data>
+  <data name="Details_Tag_Boot_Critical" xml:space="preserve">
+    <value>Krytyczny przy rozruchu</value>
+  </data>
+  <data name="Details_Tag_Extension" xml:space="preserve">
+    <value>Rozszerzenie</value>
+  </data>
+  <data name="Details_Newer_Installed" xml:space="preserve">
+    <value>Zainstalowano nowszą wersję: {0}.</value>
+  </data>
+  <data name="Details_Newer_In_Use" xml:space="preserve">
+    <value>Nowsza wersja {0} jest używana przez {1}.</value>
+  </data>
+  <data name="Details_In_Use" xml:space="preserve">
+    <value>Używany przez {0}.</value>
+  </data>
+  <data name="Details_Device_Not_Present" xml:space="preserve">
+    <value>Zainstalowany dla {0}, które nie jest teraz podłączone.</value>
+  </data>
+  <data name="Details_No_Device" xml:space="preserve">
+    <value>Żadne urządzenie nie używa tego pakietu. Może być nadal potrzebny dla sprzętu, który podłączysz później.</value>
+  </data>
+  <data name="Details_Boot_Critical" xml:space="preserve">
+    <value>Ten sterownik może być potrzebny do uruchomienia systemu Windows.</value>
+  </data>
+  <data name="Column_DriverFiles" xml:space="preserve">
+    <value>Pliki sterownika</value>
+  </data>
+  <data name="Filter_Filtering" xml:space="preserve">
+    <value>Filtrowanie</value>
+  </data>
+  <data name="Filter_ClearAllFilters" xml:space="preserve">
+    <value>Wyczyść wszystkie filtry</value>
+  </data>
+  <data name="Filter_Apply" xml:space="preserve">
+    <value>Zastosuj</value>
+  </data>
+  <data name="Filter_SelectAll" xml:space="preserve">
+    <value>Zaznacz wszystkie</value>
+  </data>
+  <data name="Details_Folder_Open_Hint" xml:space="preserve">
+    <value>Ctrl+kliknięcie, aby otworzyć</value>
+  </data>
+  <data name="Menu_Options_Theme" xml:space="preserve">
+    <value>Motyw</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Użyj ustawienia systemu Windows</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Jasny</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Ciemny</value>
+  </data>
+  <data name="Check_Show_Only_Selected_Drivers" xml:space="preserve">
+    <value>Show only selected drivers</value>
+  </data>
+  <data name="Status_Adding_Driver" xml:space="preserve">
+    <value>Adding {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped_Detail" xml:space="preserve">
+    <value>Skipped {0} (already in driver store).</value>
+  </data>
+  <data name="Status_Exporting_Driver" xml:space="preserve">
+    <value>Exporting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Check_Select_WinPE_Drivers" xml:space="preserve">
+    <value>Select WinPE drivers</value>
+  </data>
+  <data name="Message_Drivers_All_Skipped" xml:space="preserve">
+    <value>No packages added. Skipped {0} duplicate(s).</value>
+  </data>
+  <data name="Message_Drivers_Added_Installed_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) and installed to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Status_Deleting_Driver" xml:space="preserve">
+    <value>Deleting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped" xml:space="preserve">
+    <value>Package {0} was not added (already in driver store).</value>
+  </data>
+  <data name="Message_Drivers_Added_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Message_No_WinPE_Drivers_Found" xml:space="preserve">
+    <value>No WinPE-compatible drivers were found.</value>
+  </data>
+</root>

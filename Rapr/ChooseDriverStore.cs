@@ -3,7 +3,11 @@ using System.ComponentModel;
 using System.IO;
 using System.Windows.Forms;
 
+using JR.Utils.GUI.Forms;
+
 using Microsoft.WindowsAPICodePack.Dialogs;
+
+using Rapr.Utils;
 
 namespace Rapr
 {
@@ -58,6 +62,7 @@ namespace Rapr
         public ChooseDriverStore()
         {
             this.InitializeComponent();
+            DriverStoreTheme.Attach(this);
             
             // 1. Bind our radio buttons to the backing StoreType property
             AddRadioCheckedBinding(this.radioButtonDriverStoreOnline, this, nameof(this.StoreType), DriverStoreType.Online);
@@ -148,7 +153,7 @@ namespace Rapr
                             ? "Please select a valid folder for storing drivers."
                             : Lang.Language.Message_Invalid_Offline_Store_Location;
 
-                        MessageBox.Show(
+                        FlexibleMessageBox.Show(
                             this,
                             message,
                             Lang.Language.Message_Invalid_Offline_Store_Title,

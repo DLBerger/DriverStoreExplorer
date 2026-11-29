@@ -26,6 +26,7 @@
             this.ctxMenuSelectAll = new System.Windows.Forms.ToolStripMenuItem();
             this.ctxMenuInvertSelection = new System.Windows.Forms.ToolStripMenuItem();
             this.ctxMenuSelectOldDrivers = new System.Windows.Forms.ToolStripMenuItem();
+            this.ctxMenuSelectUnusedDrivers = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
             this.ctxMenuOpenFolder = new System.Windows.Forms.ToolStripMenuItem();
             this.ctxMenuCopyFolderPath = new System.Windows.Forms.ToolStripMenuItem();
@@ -44,6 +45,7 @@
             this.gbOptions = new System.Windows.Forms.GroupBox();
             this.flowLayoutPanel1 = new System.Windows.Forms.FlowLayoutPanel();
             this.buttonSelectOldDrivers = new System.Windows.Forms.Button();
+            this.buttonSelectUnusedDrivers = new System.Windows.Forms.Button();
             this.buttonExportDrivers = new System.Windows.Forms.Button();
             this.buttonExportAllDrivers = new System.Windows.Forms.Button();
             this.cbSelectWinPEDrivers = new System.Windows.Forms.CheckBox();
@@ -68,7 +70,7 @@
             this.aboutToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
             this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
             this.textBoxSearch = new Rapr.Controls.EnhancedSearchTextBox();
-            this.lstDriverStoreEntries = new Rapr.MyObjectListView();
+            this.lstDriverStoreEntries = new Rapr.DriverStoreListView();
             this.driverInfColumn = ((BrightIdeasSoftware.OLVColumn)(new BrightIdeasSoftware.OLVColumn()));
             this.driverClassColumn = ((BrightIdeasSoftware.OLVColumn)(new BrightIdeasSoftware.OLVColumn()));
             this.driverExtensionIdColumn = ((BrightIdeasSoftware.OLVColumn)(new BrightIdeasSoftware.OLVColumn()));
@@ -126,6 +128,7 @@
             this.ctxMenuSelectAll,
             this.ctxMenuInvertSelection,
             this.ctxMenuSelectOldDrivers,
+            this.ctxMenuSelectUnusedDrivers,
             this.toolStripSeparator1,
             this.ctxMenuOpenDeviceProperties,
             this.ctxMenuOpenFolder,
@@ -164,6 +167,13 @@
             this.ctxMenuSelectOldDrivers.Size = new System.Drawing.Size(188, 22);
             this.ctxMenuSelectOldDrivers.Text = global::Rapr.Lang.Language.Context_Select_Old;
             this.ctxMenuSelectOldDrivers.Click += new System.EventHandler(this.CtxMenuSelectOldDrivers_Click);
+            // 
+            // ctxMenuSelectUnusedDrivers
+            // 
+            this.ctxMenuSelectUnusedDrivers.Name = "CtxMenuSelectUnusedDrivers";
+            this.ctxMenuSelectUnusedDrivers.Size = new System.Drawing.Size(188, 22);
+            this.ctxMenuSelectUnusedDrivers.Text = global::Rapr.Lang.Language.Context_Select_Unused;
+            this.ctxMenuSelectUnusedDrivers.Click += new System.EventHandler(this.CtxMenuSelectUnusedDrivers_Click);
             // 
             // toolStripSeparator1
             // 
@@ -314,6 +324,7 @@
             this.flowLayoutPanel1.Controls.Add(this.buttonDeleteDriver);
             this.flowLayoutPanel1.Controls.Add(this.cbForceDeletion);
             this.flowLayoutPanel1.Controls.Add(this.buttonSelectOldDrivers);
+            this.flowLayoutPanel1.Controls.Add(this.buttonSelectUnusedDrivers);
             this.flowLayoutPanel1.Controls.Add(this.buttonExportDrivers);
             this.flowLayoutPanel1.Controls.Add(this.buttonExportAllDrivers);
             this.flowLayoutPanel1.Controls.Add(this.cbSelectWinPEDrivers);
@@ -330,6 +341,7 @@
             // 
             this.buttonSelectOldDrivers.AutoSize = true;
             this.buttonSelectOldDrivers.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.buttonSelectOldDrivers.FlatStyle = System.Windows.Forms.FlatStyle.System;
             this.buttonSelectOldDrivers.Location = new System.Drawing.Point(9, 142);
             this.buttonSelectOldDrivers.Name = "buttonSelectOldDrivers";
             this.buttonSelectOldDrivers.Size = new System.Drawing.Size(124, 23);
@@ -338,14 +350,28 @@
             this.buttonSelectOldDrivers.UseVisualStyleBackColor = true;
             this.buttonSelectOldDrivers.Click += new System.EventHandler(this.ButtonSelectOldDrivers_Click);
             // 
+            // buttonSelectUnusedDrivers
+            // 
+            this.buttonSelectUnusedDrivers.AutoSize = true;
+            this.buttonSelectUnusedDrivers.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.buttonSelectUnusedDrivers.FlatStyle = System.Windows.Forms.FlatStyle.System;
+            this.buttonSelectUnusedDrivers.Location = new System.Drawing.Point(9, 171);
+            this.buttonSelectUnusedDrivers.Name = "buttonSelectUnusedDrivers";
+            this.buttonSelectUnusedDrivers.Size = new System.Drawing.Size(124, 23);
+            this.buttonSelectUnusedDrivers.TabIndex = 6;
+            this.buttonSelectUnusedDrivers.Text = global::Rapr.Lang.Language.Button_Select_Unused;
+            this.buttonSelectUnusedDrivers.UseVisualStyleBackColor = true;
+            this.buttonSelectUnusedDrivers.Click += new System.EventHandler(this.ButtonSelectUnusedDrivers_Click);
+            // 
             // buttonExportDrivers
             // 
             this.buttonExportDrivers.AutoSize = true;
             this.buttonExportDrivers.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.buttonExportDrivers.Location = new System.Drawing.Point(9, 171);
+            this.buttonExportDrivers.FlatStyle = System.Windows.Forms.FlatStyle.System;
+            this.buttonExportDrivers.Location = new System.Drawing.Point(9, 200);
             this.buttonExportDrivers.Name = "buttonExportDrivers";
             this.buttonExportDrivers.Size = new System.Drawing.Size(124, 23);
-            this.buttonExportDrivers.TabIndex = 6;
+            this.buttonExportDrivers.TabIndex = 7;
             this.buttonExportDrivers.Text = global::Rapr.Lang.Language.Button_Export_Drivers;
             this.buttonExportDrivers.UseVisualStyleBackColor = true;
             this.buttonExportDrivers.Click += new System.EventHandler(ButtonExportDrivers_Click);
@@ -354,10 +380,11 @@
             // 
             this.buttonExportAllDrivers.AutoSize = true;
             this.buttonExportAllDrivers.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.buttonExportAllDrivers.Location = new System.Drawing.Point(9, 171);
+            this.buttonExportAllDrivers.FlatStyle = System.Windows.Forms.FlatStyle.System;
+            this.buttonExportAllDrivers.Location = new System.Drawing.Point(9, 229);
             this.buttonExportAllDrivers.Name = "buttonExportAllDrivers";
             this.buttonExportAllDrivers.Size = new System.Drawing.Size(124, 23);
-            this.buttonExportAllDrivers.TabIndex = 7;
+            this.buttonExportAllDrivers.TabIndex = 8;
             this.buttonExportAllDrivers.Text = global::Rapr.Lang.Language.Button_Export_All_Drivers;
             this.buttonExportAllDrivers.UseVisualStyleBackColor = true;
             this.buttonExportAllDrivers.Click += new System.EventHandler(ButtonExportAllDrivers_Click);
@@ -366,10 +393,10 @@
             // 
             this.cbSelectWinPEDrivers.AutoSize = true;
             this.cbSelectWinPEDrivers.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.cbSelectWinPEDrivers.Location = new System.Drawing.Point(9, 200);
+            this.cbSelectWinPEDrivers.Location = new System.Drawing.Point(9, 258);
             this.cbSelectWinPEDrivers.Name = "cbSelectWinPEDrivers";
             this.cbSelectWinPEDrivers.Size = new System.Drawing.Size(124, 17);
-            this.cbSelectWinPEDrivers.TabIndex = 8;
+            this.cbSelectWinPEDrivers.TabIndex = 9;
             this.cbSelectWinPEDrivers.Text = global::Rapr.Lang.Language.Check_Select_WinPE_Drivers;
             this.cbSelectWinPEDrivers.UseVisualStyleBackColor = true;
             this.cbSelectWinPEDrivers.CheckedChanged += new System.EventHandler(this.CbSelectWinPEDrivers_CheckedChanged);
@@ -378,10 +405,10 @@
             // 
             this.cbShowOnlySelectedDrivers.AutoSize = true;
             this.cbShowOnlySelectedDrivers.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.cbShowOnlySelectedDrivers.Location = new System.Drawing.Point(9, 223);
+            this.cbShowOnlySelectedDrivers.Location = new System.Drawing.Point(9, 281);
             this.cbShowOnlySelectedDrivers.Name = "cbShowOnlySelectedDrivers";
             this.cbShowOnlySelectedDrivers.Size = new System.Drawing.Size(124, 17);
-            this.cbShowOnlySelectedDrivers.TabIndex = 9;
+            this.cbShowOnlySelectedDrivers.TabIndex = 10;
             this.cbShowOnlySelectedDrivers.Text = global::Rapr.Lang.Language.Check_Show_Only_Selected_Drivers;
             this.cbShowOnlySelectedDrivers.UseVisualStyleBackColor = true;
             this.cbShowOnlySelectedDrivers.CheckedChanged += new System.EventHandler(this.CbShowOnlySelectedDrivers_CheckedChanged);
@@ -600,7 +627,6 @@
             this.lstDriverStoreEntries.Name = "lstDriverStoreEntries";
             this.lstDriverStoreEntries.ShowItemToolTips = true;
             this.lstDriverStoreEntries.Size = new System.Drawing.Size(844, 673);
-            this.lstDriverStoreEntries.SortGroupItemsByPrimaryColumn = false;
             this.lstDriverStoreEntries.TabIndex = 0;
             this.lstDriverStoreEntries.UseCellFormatEvents = true;
             this.lstDriverStoreEntries.UseCompatibleStateImageBehavior = false;
@@ -739,7 +765,7 @@
         #endregion
 
         private System.Windows.Forms.Button buttonEnumerate;
-        private MyObjectListView lstDriverStoreEntries;
+        private DriverStoreListView lstDriverStoreEntries;
         private BrightIdeasSoftware.OLVColumn driverOemInfColumn;
         private BrightIdeasSoftware.OLVColumn driverDateColumn;
         private BrightIdeasSoftware.OLVColumn driverClassColumn;
@@ -765,6 +791,8 @@
         private BrightIdeasSoftware.OLVColumn driverSizeColumn;
         private System.Windows.Forms.Button buttonSelectOldDrivers;
         private System.Windows.Forms.ToolStripMenuItem ctxMenuSelectOldDrivers;
+        private System.Windows.Forms.Button buttonSelectUnusedDrivers;
+        private System.Windows.Forms.ToolStripMenuItem ctxMenuSelectUnusedDrivers;
         private System.Windows.Forms.MenuStrip menuStrip1;
         private System.Windows.Forms.ToolStripMenuItem fileToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem optionsStripMenuItem;
@@ -793,8 +821,6 @@
         private BrightIdeasSoftware.OLVColumn deviceNameColumn;
         private System.Windows.Forms.Button buttonExportDrivers;
         private System.Windows.Forms.Button buttonExportAllDrivers;
-        private System.Windows.Forms.CheckBox cbSelectWinPEDrivers;
-        private System.Windows.Forms.CheckBox cbShowOnlySelectedDrivers;
         private System.Windows.Forms.ToolStripMenuItem ctxMenuExportDriver;
         private BrightIdeasSoftware.OLVColumn bootCriticalColumn;
         private BrightIdeasSoftware.OLVColumn driverExtensionIdColumn;
@@ -802,6 +828,8 @@
         private BrightIdeasSoftware.OLVColumn installDateColumn;
         private BrightIdeasSoftware.OLVColumn binaryFilesColumn;
         private Rapr.Controls.EnhancedSearchTextBox textBoxSearch;
+        private System.Windows.Forms.CheckBox cbSelectWinPEDrivers;
+        private System.Windows.Forms.CheckBox cbShowOnlySelectedDrivers;
     }
 }
 

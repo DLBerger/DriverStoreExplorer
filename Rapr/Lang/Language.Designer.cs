@@ -208,6 +208,15 @@ namespace Rapr.Lang {
                 return ResourceManager.GetString("Button_Select_Old", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Select Drivers Without Existing Device.
+        /// </summary>
+        public static string Button_Select_Unused {
+            get {
+                return ResourceManager.GetString("Button_Select_Unused", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Force Deletio&amp;n.
@@ -224,24 +233,6 @@ namespace Rapr.Lang {
         public static string Check_Install_Driver {
             get {
                 return ResourceManager.GetString("Check_Install_Driver", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Select WinPE drivers.
-        /// </summary>
-        public static string Check_Select_WinPE_Drivers {
-            get {
-                return ResourceManager.GetString("Check_Select_WinPE_Drivers", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Show only selected drivers.
-        /// </summary>
-        public static string Check_Show_Only_Selected_Drivers {
-            get {
-                return ResourceManager.GetString("Check_Show_Only_Selected_Drivers", resourceCulture);
             }
         }
         
@@ -487,6 +478,15 @@ namespace Rapr.Lang {
                 return ResourceManager.GetString("Context_Select_Old", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Select Drivers Without Existing Device.
+        /// </summary>
+        public static string Context_Select_Unused {
+            get {
+                return ResourceManager.GetString("Context_Select_Unused", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to {0:d}.
@@ -660,7 +660,7 @@ namespace Rapr.Lang {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Include Boot Critical in Old Drivers.
+        ///   Looks up a localized string similar to Include Boot Critical in Old and Unused Drivers.
         /// </summary>
         public static string Menu_Options_IncludeBootCritical {
             get {
@@ -840,51 +840,6 @@ namespace Rapr.Lang {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Package {0} was not added (already in driver store)..
-        /// </summary>
-        public static string Message_Driver_Skipped {
-            get {
-                return ResourceManager.GetString("Message_Driver_Skipped", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Skipped {0} (already in driver store)..
-        /// </summary>
-        public static string Message_Driver_Skipped_Detail {
-            get {
-                return ResourceManager.GetString("Message_Driver_Skipped_Detail", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Added {0} package(s) to driver store. Skipped {1} duplicate(s)..
-        /// </summary>
-        public static string Message_Drivers_Added_With_Skipped {
-            get {
-                return ResourceManager.GetString("Message_Drivers_Added_With_Skipped", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Added {0} package(s) and installed to driver store. Skipped {1} duplicate(s)..
-        /// </summary>
-        public static string Message_Drivers_Added_Installed_With_Skipped {
-            get {
-                return ResourceManager.GetString("Message_Drivers_Added_Installed_With_Skipped", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to No packages added. Skipped {0} duplicate(s)..
-        /// </summary>
-        public static string Message_Drivers_All_Skipped {
-            get {
-                return ResourceManager.GetString("Message_Drivers_All_Skipped", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Error.
         /// </summary>
         public static string Message_Error {
@@ -1029,13 +984,13 @@ namespace Rapr.Lang {
                 return ResourceManager.GetString("Message_No_Old_Drivers_Found", resourceCulture);
             }
         }
-        
+
         /// <summary>
-        ///   Looks up a localized string similar to No WinPE-compatible drivers were found..
+        ///   Looks up a localized string similar to No drivers without an existing device found to select..
         /// </summary>
-        public static string Message_No_WinPE_Drivers_Found {
+        public static string Message_No_Unused_Drivers_Found {
             get {
-                return ResourceManager.GetString("Message_No_WinPE_Drivers_Found", resourceCulture);
+                return ResourceManager.GetString("Message_No_Unused_Drivers_Found", resourceCulture);
             }
         }
         
@@ -1118,29 +1073,38 @@ namespace Rapr.Lang {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Adding {0} of {1}: {2}....
+        ///   Looks up a localized string similar to Adding driver package....
         /// </summary>
-        public static string Status_Adding_Driver {
+        public static string Status_Adding_Package {
             get {
-                return ResourceManager.GetString("Status_Adding_Driver", resourceCulture);
+                return ResourceManager.GetString("Status_Adding_Package", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Deleting {0} of {1}: {2}....
+        ///   Looks up a localized string similar to Deleting driver package(s)....
         /// </summary>
-        public static string Status_Deleting_Driver {
+        public static string Status_Deleting_Packages {
             get {
-                return ResourceManager.GetString("Status_Deleting_Driver", resourceCulture);
+                return ResourceManager.GetString("Status_Deleting_Packages", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Exporting {0} of {1}: {2}....
+        ///   Looks up a localized string similar to Exporting all driver packages....
         /// </summary>
-        public static string Status_Exporting_Driver {
+        public static string Status_Exporting_All_Drivers {
             get {
-                return ResourceManager.GetString("Status_Exporting_Driver", resourceCulture);
+                return ResourceManager.GetString("Status_Exporting_All_Drivers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Exporting driver package(s)....
+        /// </summary>
+        public static string Status_Exporting_Drivers {
+            get {
+                return ResourceManager.GetString("Status_Exporting_Drivers", resourceCulture);
             }
         }
         
@@ -1195,6 +1159,72 @@ namespace Rapr.Lang {
         public static string UnitTest_Language {
             get {
                 return ResourceManager.GetString("UnitTest_Language", resourceCulture);
+            }
+        }
+        
+        public static string Check_Select_WinPE_Drivers {
+            get {
+                return ResourceManager.GetString("Check_Select_WinPE_Drivers", resourceCulture);
+            }
+        }
+        
+        public static string Check_Show_Only_Selected_Drivers {
+            get {
+                return ResourceManager.GetString("Check_Show_Only_Selected_Drivers", resourceCulture);
+            }
+        }
+        
+        public static string Status_Adding_Driver {
+            get {
+                return ResourceManager.GetString("Status_Adding_Driver", resourceCulture);
+            }
+        }
+        
+        public static string Status_Deleting_Driver {
+            get {
+                return ResourceManager.GetString("Status_Deleting_Driver", resourceCulture);
+            }
+        }
+        
+        public static string Status_Exporting_Driver {
+            get {
+                return ResourceManager.GetString("Status_Exporting_Driver", resourceCulture);
+            }
+        }
+        
+        public static string Message_Driver_Skipped {
+            get {
+                return ResourceManager.GetString("Message_Driver_Skipped", resourceCulture);
+            }
+        }
+        
+        public static string Message_Drivers_Added_With_Skipped {
+            get {
+                return ResourceManager.GetString("Message_Drivers_Added_With_Skipped", resourceCulture);
+            }
+        }
+        
+        public static string Message_Drivers_Added_Installed_With_Skipped {
+            get {
+                return ResourceManager.GetString("Message_Drivers_Added_Installed_With_Skipped", resourceCulture);
+            }
+        }
+        
+        public static string Message_Drivers_All_Skipped {
+            get {
+                return ResourceManager.GetString("Message_Drivers_All_Skipped", resourceCulture);
+            }
+        }
+        
+        public static string Message_Driver_Skipped_Detail {
+            get {
+                return ResourceManager.GetString("Message_Driver_Skipped_Detail", resourceCulture);
+            }
+        }
+        
+        public static string Message_No_WinPE_Drivers_Found {
+            get {
+                return ResourceManager.GetString("Message_No_WinPE_Drivers_Found", resourceCulture);
             }
         }
     }

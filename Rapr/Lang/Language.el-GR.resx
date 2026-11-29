@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -273,6 +273,12 @@ Credits:
   <data name="Dialog_Export_Filters" xml:space="preserve">
     <value>Αρχεία CSV | *.csv</value>
   </data>
+  <data name="Status_Adding_Package" xml:space="preserve">
+    <value>Προσθήκη πακέτου Driver...</value>
+  </data>
+  <data name="Status_Deleting_Packages" xml:space="preserve">
+    <value>Διαγράφεται πακέτο/α Driver/s...</value>
+  </data>
   <data name="Message_Delete_Package" xml:space="preserve">
     <value>Διαγράφηκε {0} ({1}) from driver store.</value>
     <comment>{0} - Placeholder for inf package file
@@ -326,7 +332,7 @@ Credits:
   <data name="Context_Copy_Folder_Path" xml:space="preserve">
     <value>Αντιγραφή Διαδρομής Φακέλου</value>
   </data>
-   <data name="Context_Open_Device_Properties" xml:space="preserve">
+  <data name="Context_Open_Device_Properties" xml:space="preserve">
     <value>Ανοίξτε της Συσκευής &amp;τις Ιδιότητες</value>
   </data>
   <data name="DriverStore_LocalMachine" xml:space="preserve">
@@ -419,7 +425,12 @@ Credits:
   <data name="Message_Export_Drivers_Success" xml:space="preserve">
     <value>Η Εξαγωγή των Drivers ήταν επιτυχής.</value>
   </data>
-  
+  <data name="Status_Exporting_All_Drivers" xml:space="preserve">
+    <value>Εξάγονται όλοι οι Drivers ...</value>
+  </data>
+  <data name="Status_Exporting_Drivers" xml:space="preserve">
+    <value>Εξάγονται Driver(s) ...</value>
+  </data>
   <data name="Button_Cancel" xml:space="preserve">
     <value>Άκυρο</value>
   </data>
@@ -481,7 +492,7 @@ Credits:
     <value>Εξαγωγή &amp;της λίστας των Επιλεγμένων Drivers</value>
   </data>
   <data name="Menu_Options_IncludeBootCritical" xml:space="preserve">
-    <value>Συμπερίληψη οδηγών κρίσιμων για την εκκίνηση στους παλιούς οδηγούς</value>
+    <value>Συμπερίληψη οδηγών κρίσιμων για την εκκίνηση στους παλιούς και μη χρησιμοποιούμενους οδηγούς</value>
   </data>
   <data name="Dialog_Select_Inf_Folder" xml:space="preserve">
     <value>Επιλέξτε τον φάκελο Inf</value>
@@ -511,4 +522,136 @@ Credits:
   <data name="Update_Failed" xml:space="preserve">
     <value>(Η ενημέρωση απέτυχε: {0})</value>
     <comment>{0} - Placeholder for error message</comment>
-  </data></root>
+  </data>
+  <data name="Button_Select_Unused" xml:space="preserve">
+    <value>Επιλογή μη &amp;χρησιμοποιούμενων Drivers</value>
+  </data>
+  <data name="Context_Select_Unused" xml:space="preserve">
+    <value>Επιλογή μη &amp;χρησιμοποιούμενων Drivers</value>
+  </data>
+  <data name="Message_No_Unused_Drivers_Found" xml:space="preserve">
+    <value>Δεν βρέθηκαν οδηγοί χωρίς υπάρχουσα συσκευή.</value>
+  </data>
+  <data name="Message_Select_Unused_Drivers_Warning" xml:space="preserve">
+    <value>Η «Επιλογή μη χρησιμοποιούμενων Drivers» επιλέγει οδηγούς χωρίς συσχετισμένη συσκευή, όχι οδηγούς που έχει αποδειχθεί ότι μπορούν να διαγραφούν με ασφάλεια.
+Μπορεί επίσης να επιλεγούν απαραίτητοι οδηγοί για λογισμικό προστασίας από ιούς, δίκτυα, εκτυπωτές και άλλο λογισμικό.
+Η διαγραφή τους μπορεί να προκαλέσει δυσλειτουργία λογισμικού ή συσκευών. Ελέγξτε την επιλογή και δημιουργήστε αντίγραφα ασφαλείας των οδηγών πριν από τη διαγραφή.
+Οι οδηγοί που είναι κρίσιμοι για την εκκίνηση δεν επιλέγονται, εκτός αν τους συμπεριλάβετε από το μενού «Επιλογές».
+
+Να συνεχιστεί η επιλογή οδηγών;</value>
+  </data>
+  <data name="Message_Close_During_Operation" xml:space="preserve">
+    <value>Μια λειτουργία εκτελείται ακόμη. Αν κλείσετε τώρα, μπορεί να μην ολοκληρωθεί. Κλείσιμο παρ' όλα αυτά;</value>
+  </data>
+  <data name="Status_Review_Unused_Drivers" xml:space="preserve">
+    <value>Οι επιλεγμένοι οδηγοί ενδέχεται να είναι ακόμα απαραίτητοι. Ελέγξτε τους και δημιουργήστε αντίγραφα ασφαλείας πριν από τη διαγραφή.</value>
+  </data>
+  <data name="Menu_Options_WarnBeforeSelectingUnusedDrivers" xml:space="preserve">
+    <value>Προειδοποίηση πριν από την επιλογή μη χρησιμοποιούμενων Drivers</value>
+  </data>
+  <data name="Menu_Options_ShowDetailsPane" xml:space="preserve">
+    <value>Εμφάνιση παραθύρου λεπτομερειών</value>
+  </data>
+  <data name="Details_Title" xml:space="preserve">
+    <value>Λεπτομέρειες</value>
+  </data>
+  <data name="Details_Empty" xml:space="preserve">
+    <value>Επιλέξτε ένα πακέτο για να δείτε τις λεπτομέρειές του.</value>
+  </data>
+  <data name="Details_Folder" xml:space="preserve">
+    <value>Φάκελος</value>
+  </data>
+  <data name="Details_Tag_Old_Version" xml:space="preserve">
+    <value>Παλαιότερη έκδοση</value>
+  </data>
+  <data name="Details_Tag_No_Device" xml:space="preserve">
+    <value>Χωρίς συσκευή</value>
+  </data>
+  <data name="Details_Tag_Boot_Critical" xml:space="preserve">
+    <value>Κρίσιμο για το Boot</value>
+  </data>
+  <data name="Details_Tag_Extension" xml:space="preserve">
+    <value>Επέκταση</value>
+  </data>
+  <data name="Details_Newer_Installed" xml:space="preserve">
+    <value>Είναι εγκατεστημένη μια νεότερη έκδοση, η {0}.</value>
+  </data>
+  <data name="Details_Newer_In_Use" xml:space="preserve">
+    <value>Μια νεότερη έκδοση, η {0}, χρησιμοποιείται από τη συσκευή {1}.</value>
+  </data>
+  <data name="Details_In_Use" xml:space="preserve">
+    <value>Χρησιμοποιείται από τη συσκευή {0}.</value>
+  </data>
+  <data name="Details_Device_Not_Present" xml:space="preserve">
+    <value>Εγκατεστημένο για τη συσκευή {0}, η οποία δεν είναι συνδεδεμένη τώρα.</value>
+  </data>
+  <data name="Details_No_Device" xml:space="preserve">
+    <value>Καμία συσκευή δεν χρησιμοποιεί αυτό το πακέτο. Ίσως χρειαστεί ακόμα για υλικό που θα συνδέσετε αργότερα.</value>
+  </data>
+  <data name="Details_Boot_Critical" xml:space="preserve">
+    <value>Τα Windows ίσως χρειάζονται αυτόν τον driver για να ξεκινήσουν.</value>
+  </data>
+  <data name="Column_DriverFiles" xml:space="preserve">
+    <value>Αρχεία προγράμματος οδήγησης</value>
+  </data>
+  <data name="Filter_Filtering" xml:space="preserve">
+    <value>Φιλτράρισμα</value>
+  </data>
+  <data name="Filter_ClearAllFilters" xml:space="preserve">
+    <value>Εκκαθάριση όλων των φίλτρων</value>
+  </data>
+  <data name="Filter_Apply" xml:space="preserve">
+    <value>Εφαρμογή</value>
+  </data>
+  <data name="Filter_SelectAll" xml:space="preserve">
+    <value>Επιλογή όλων</value>
+  </data>
+  <data name="Details_Folder_Open_Hint" xml:space="preserve">
+    <value>Ctrl+κλικ για άνοιγμα</value>
+  </data>
+  <data name="Menu_Options_Theme" xml:space="preserve">
+    <value>Θέμα</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Χρήση της ρύθμισης των Windows</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Φωτεινό</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Σκοτεινό</value>
+  </data>
+  <data name="Check_Show_Only_Selected_Drivers" xml:space="preserve">
+    <value>Show only selected drivers</value>
+  </data>
+  <data name="Status_Adding_Driver" xml:space="preserve">
+    <value>Adding {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped_Detail" xml:space="preserve">
+    <value>Skipped {0} (already in driver store).</value>
+  </data>
+  <data name="Status_Exporting_Driver" xml:space="preserve">
+    <value>Exporting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Check_Select_WinPE_Drivers" xml:space="preserve">
+    <value>Select WinPE drivers</value>
+  </data>
+  <data name="Message_Drivers_All_Skipped" xml:space="preserve">
+    <value>No packages added. Skipped {0} duplicate(s).</value>
+  </data>
+  <data name="Message_Drivers_Added_Installed_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) and installed to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Status_Deleting_Driver" xml:space="preserve">
+    <value>Deleting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped" xml:space="preserve">
+    <value>Package {0} was not added (already in driver store).</value>
+  </data>
+  <data name="Message_Drivers_Added_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Message_No_WinPE_Drivers_Found" xml:space="preserve">
+    <value>No WinPE-compatible drivers were found.</value>
+  </data>
+</root>

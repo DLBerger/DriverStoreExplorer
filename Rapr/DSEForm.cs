@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -19,11 +18,12 @@ using JR.Utils.GUI.Forms;
 
 using Microsoft.WindowsAPICodePack.Dialogs;
 
+using Rapr.Controls;
 using Rapr.Lang;
 using Rapr.Properties;
 using Rapr.Utils;
 
-using Timer = System.Threading.Timer;
+using Timer = System.Windows.Forms.Timer;
 
 namespace Rapr
 {
@@ -32,8 +32,24 @@ namespace Rapr
         private IDriverStore driverStore;
         private Color savedBackColor;
         private Color savedForeColor;
+        private bool operationInProgress;
 
         private HashSet<DriverStoreEntry> driversWithNewerDate = new HashSet<DriverStoreEntry>();
+        private HashSet<DriverStoreEntry> unusedDriversToReview = new HashSet<DriverStoreEntry>();
+        private ToolStripMenuItem warnBeforeSelectingUnusedDriversStripMenuItem;
+        private ToolStripMenuItem showDetailsPaneStripMenuItem;
+        private DriverDetailsPanel detailsPanel;
+        private Panel operationsColumn;
+        private TableLayoutPanel operationsLayout;
+        private Panel detailsWorkspace;
+        private Splitter detailsSplitter;
+        private int compactMinimumWidth;
+        private DriverInsights driverInsights;
+        private IThemeColors themeColors = new ThemePalette(false, SystemInformation.HighContrast);
+        private Status currentStatus = Status.Normal;
+        private bool statusRequiresReview;
+        private ToolStripMenuItem themeMenu;
+        private ToolStripMenuItem removeGhostDevicesToolStripMenuItem;
 
         private static readonly IUpdateManager UpdateManager = CreateUpdateManager();
 
@@ -53,9 +69,8 @@ namespace Rapr
 
         private readonly Timer UpdateCheckedItemSizeTimer;
         private Timer searchDebounceTimer;
-        private const long RefreshTime = Timeout.Infinite;
-        private const long Delay = 100;
-        private const long SearchDebounceDelay = 300; // 0.3 seconds
+        private const int Delay = 100;
+        private const int SearchDebounceDelay = 300; // 0.3 seconds
 
         public DSEForm()
         {
@@ -68,7 +83,7 @@ namespace Rapr
                     MessageBoxIcon.Information);
 
                 Application.Exit();
-                return;
+            return;
             }
 
             if (!DSEFormHelper.IsRunAsAdmin)
@@ -104,15 +119,16 @@ namespace Rapr
                 Thread.CurrentThread.CurrentUICulture = lang;
             }
 
+            DriverStoreTheme.Initialize();
             this.Font = SystemFonts.MessageBoxFont;
 
             this.InitializeComponent();
 
             this.Icon = DSEFormHelper.ExtractAssociatedIcon(Application.ExecutablePath);
             this.BuildLanguageMenu();
-
-            // Initialize the BootCritical option menu item
-            this.includeBootCriticalDriversStripMenuItem.Checked = Settings.Default.IncludeBootCriticalInOldDriverSelection;
+            this.SetupOptionsMenu();
+            this.SetupDetailsPane();
+            DriverStoreTheme.Attach(this, this.ApplyTheme);
 
             this.lstDriverStoreEntries.PrimarySortColumn = this.driverClassColumn;
             this.lstDriverStoreEntries.PrimarySortOrder = SortOrder.Ascending;
@@ -127,8 +143,21 @@ namespace Rapr
  
             this.UpdateDriverStore(DriverStoreFactory.CreateDriverStoreFromSettings(), persistSelection: false);
 
-            this.UpdateCheckedItemSizeTimer = new Timer(x => this.BeginInvoke((Action)(() => this.UpdateCheckedItemSize())));
-            this.searchDebounceTimer = new Timer(x => this.BeginInvoke((Action)(() => this.ApplyDriverListFilter())));
+            this.UpdateCheckedItemSizeTimer = new Timer { Interval = Delay };
+            this.UpdateCheckedItemSizeTimer.Tick += (sender, e) =>
+            {
+                this.UpdateCheckedItemSizeTimer.Stop();
+                this.UpdateCheckedItemSize();
+            };
+            this.searchDebounceTimer = new Timer { Interval = SearchDebounceDelay };
+            this.searchDebounceTimer.Tick += (sender, e) =>
+            {
+                if (!this.operationInProgress)
+                {
+                    this.searchDebounceTimer.Stop();
+                    this.UpdateSearchFilter();
+                }
+            };
         }
 
         /// <summary>
@@ -241,6 +270,11 @@ namespace Rapr
             this.buttonExportAllDrivers.Visible = driverStore.SupportExportAllDrivers;
             this.deviceNameColumn.IsVisible = driverStore.SupportDeviceNameColumn;
             this.ctxMenuExportDriver.Visible = driverStore.SupportExportDriver;
+            this.buttonSelectOldDrivers.Enabled = driverStore.SupportDeviceNameColumn;
+            this.buttonSelectUnusedDrivers.Enabled = !isCustomFolder && driverStore.SupportDeviceNameColumn;
+            this.ctxMenuSelectOldDrivers.Enabled = driverStore.SupportDeviceNameColumn;
+            this.ctxMenuSelectUnusedDrivers.Enabled = !isCustomFolder && driverStore.SupportDeviceNameColumn;
+            this.removeGhostDevicesToolStripMenuItem.Enabled = driverStore.Type == DriverStoreType.Online;
 
             if (this.cbAddInstall.Visible)
             {
@@ -249,7 +283,7 @@ namespace Rapr
 
             if (this.cbForceDeletion.Visible)
             {
-                this.cbForceDeletion.Enabled = this.lstDriverStoreEntries.CheckedObjects.Count > 0;
+                this.cbForceDeletion.Enabled = this.lstDriverStoreEntries.CheckedObjects?.Count > 0;
             }
 
             switch (driverStore.Type)
@@ -266,6 +300,7 @@ namespace Rapr
                         this.Text = Language.Product_Name + " - " + driverStore.OfflineStoreLocation;
                         break;
                     }
+
                 default:
                     throw new InvalidOperationException($"Invalid driver store type: {this.driverStore.Type}");
             }
@@ -273,6 +308,12 @@ namespace Rapr
 
         private void SetupListViewColumns()
         {
+            this.binaryFilesColumn.Text = Language.ResourceManager.GetString("Column_DriverFiles", Language.Culture);
+            FilterMenuBuilder.FILTERING_LABEL = Language.ResourceManager.GetString("Filter_Filtering", Language.Culture);
+            FilterMenuBuilder.CLEAR_ALL_FILTERS_LABEL = Language.ResourceManager.GetString("Filter_ClearAllFilters", Language.Culture);
+            FilterMenuBuilder.APPLY_LABEL = Language.ResourceManager.GetString("Filter_Apply", Language.Culture);
+            FilterMenuBuilder.SELECT_ALL_LABEL = Language.ResourceManager.GetString("Filter_SelectAll", Language.Culture);
+
             this.driverExtensionIdColumn.AspectToStringConverter = id => (Guid)id == Guid.Empty ? String.Empty : id.ToString();
             this.driverSizeColumn.AspectToStringConverter = size => DriverStoreEntry.GetBytesReadable((long)size);
 
@@ -375,6 +416,270 @@ namespace Rapr
             }
         }
 
+        // Called after every InitializeComponent(), including when the language is switched,
+        // so the option menu items always reflect the saved settings.
+        private void SetupOptionsMenu()
+        {
+            this.lstDriverStoreEntries.AlternateRowBackColor = Color.Empty;
+            this.includeBootCriticalDriversStripMenuItem.Checked = Settings.Default.IncludeBootCriticalInOldDriverSelection;
+
+            // Created here because its text has no generated Language property yet.
+            this.warnBeforeSelectingUnusedDriversStripMenuItem = new ToolStripMenuItem
+            {
+                CheckOnClick = true,
+                Checked = Settings.Default.WarnBeforeSelectingUnusedDrivers,
+                Text = Language.ResourceManager.GetString("Menu_Options_WarnBeforeSelectingUnusedDrivers", Language.Culture),
+            };
+            this.warnBeforeSelectingUnusedDriversStripMenuItem.Click += this.WarnBeforeSelectingUnusedDriversStripMenuItem_Click;
+            this.optionsStripMenuItem.DropDownItems.Add(this.warnBeforeSelectingUnusedDriversStripMenuItem);
+
+            this.showDetailsPaneStripMenuItem = new ToolStripMenuItem
+            {
+                CheckOnClick = true,
+                Checked = Settings.Default.ShowDetailsPane,
+                Text = Language.ResourceManager.GetString("Menu_Options_ShowDetailsPane", Language.Culture),
+            };
+            this.showDetailsPaneStripMenuItem.Click += this.ShowDetailsPaneStripMenuItem_Click;
+            this.optionsStripMenuItem.DropDownItems.Add(new ToolStripSeparator());
+            this.optionsStripMenuItem.DropDownItems.Add(this.showDetailsPaneStripMenuItem);
+
+            this.themeMenu = new ToolStripMenuItem(Language.ResourceManager.GetString("Menu_Options_Theme", Language.Culture));
+            foreach (string mode in new[] { "System", "Light", "Dark" })
+            {
+                var item = new ToolStripMenuItem(Language.ResourceManager.GetString("Theme_" + mode, Language.Culture))
+                {
+                    Tag = mode,
+                    Checked = string.Equals(Settings.Default.ThemeMode, mode, StringComparison.Ordinal),
+                };
+                item.Click += (sender, e) =>
+                {
+                    Settings.Default.ThemeMode = (string)((ToolStripMenuItem)sender).Tag;
+                    Settings.Default.Save();
+                    DriverStoreTheme.Initialize();
+                };
+                this.themeMenu.DropDownItems.Add(item);
+            }
+
+            this.optionsStripMenuItem.DropDownItems.Add(this.themeMenu);
+
+            this.removeGhostDevicesToolStripMenuItem = new ToolStripMenuItem(Language.ResourceManager.GetString("Menu_File_Remove_Ghost_Devices", Language.Culture));
+            this.removeGhostDevicesToolStripMenuItem.Click += this.RemoveGhostDevicesToolStripMenuItem_Click;
+            this.fileToolStripMenuItem.DropDownItems.Insert(
+                this.fileToolStripMenuItem.DropDownItems.IndexOf(this.toolStripSeparator4),
+                this.removeGhostDevicesToolStripMenuItem);
+        }
+
+        private void ApplyTheme(IThemeColors palette)
+        {
+            this.themeColors = palette;
+            this.savedBackColor = this.statusStrip1.BackColor;
+            this.savedForeColor = this.statusStrip1.ForeColor;
+            foreach (ToolStripMenuItem item in this.themeMenu.DropDownItems)
+            {
+                item.Checked = string.Equals(Settings.Default.ThemeMode, (string)item.Tag, StringComparison.Ordinal);
+            }
+
+            this.ApplyStatusColors();
+            if (this.lstDriverStoreEntries.Objects != null)
+            {
+                this.lstDriverStoreEntries.RefreshObjects(this.lstDriverStoreEntries.Objects);
+            }
+            this.UpdateSearchFilter();
+        }
+
+        // Called after every InitializeComponent(), like SetupOptionsMenu(). The pane goes below the
+        // Operations box, in the same column, and is built in code because its texts have no
+        // generated Language properties yet.
+        private void SetupDetailsPane()
+        {
+            // After a language switch these hold the controls of the previous layout.
+            this.detailsWorkspace?.Dispose();
+            this.compactMinimumWidth = this.MinimumSize.Width;
+
+            this.detailsPanel = new DriverDetailsPanel
+            {
+                Dock = DockStyle.Fill,
+            };
+            this.detailsPanel.FolderClicked += (sender, e) => this.OpenDriverFolder(this.detailsPanel.Entry);
+
+            // A plain docking panel: the Operations box on top, sized to its buttons, and the
+            // pane below it taking the rest. In a TableLayoutPanel with AutoSize rows the box kept
+            // the full height the designer gives it and squeezed the pane.
+            this.gbOptions.AutoSize = false;
+            this.operationsLayout = new TableLayoutPanel
+            {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1,
+                Dock = DockStyle.Top,
+                Padding = this.flowLayoutPanel1.Padding,
+                TabIndex = this.flowLayoutPanel1.TabIndex,
+                TabStop = false,
+            };
+            this.operationsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            Control[] actions = this.flowLayoutPanel1.Controls.Cast<Control>().ToArray();
+            this.operationsLayout.RowCount = actions.Length;
+            for (int row = 0; row < actions.Length; row++)
+            {
+                if (actions[row] is Button button)
+                {
+                    button.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+                }
+
+                this.operationsLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+                this.operationsLayout.Controls.Add(actions[row], 0, row);
+            }
+
+            this.gbOptions.Controls.Remove(this.flowLayoutPanel1);
+            this.flowLayoutPanel1.Dispose();
+            this.gbOptions.Controls.Add(this.operationsLayout);
+            this.operationsColumn = new Panel
+            {
+                Dock = DockStyle.Right,
+                Margin = Padding.Empty,
+                Padding = this.gbOptions.Margin,
+            };
+
+            var table = this.tableLayoutPanel1;
+            table.SuspendLayout();
+            table.Controls.Remove(this.gbOptions);
+            table.ColumnCount = 1;
+            table.ColumnStyles.RemoveAt(1);
+
+            this.operationsColumn.Controls.Add(this.detailsPanel);
+            this.operationsColumn.Controls.Add(this.gbOptions);
+            this.detailsSplitter = new Splitter
+            {
+                Dock = DockStyle.Right,
+                Width = 3,
+                Cursor = Cursors.SizeWE,
+                TabStop = false,
+            };
+            this.detailsSplitter.SplitterMoved += (sender, e) =>
+            {
+                Settings.Default.DetailsPaneWidth = (int)Math.Round(
+                    this.operationsColumn.Width * 96.0 / this.LogicalToDeviceUnits(96));
+            };
+            this.detailsWorkspace = new Panel
+            {
+                Dock = DockStyle.Fill,
+                Size = table.Size,
+                Margin = table.Margin,
+                TabIndex = table.TabIndex,
+            };
+            int index = this.Controls.GetChildIndex(table);
+            this.detailsWorkspace.Controls.Add(table);
+            this.detailsWorkspace.Controls.Add(this.detailsSplitter);
+            this.detailsWorkspace.Controls.Add(this.operationsColumn);
+            this.Controls.Add(this.detailsWorkspace);
+            this.Controls.SetChildIndex(this.detailsWorkspace, index);
+            table.ResumeLayout();
+            this.detailsWorkspace.ClientSizeChanged += (sender, e) => this.ArrangeOperationsColumn();
+            this.detailsWorkspace.RightToLeftChanged += (sender, e) => this.ArrangeOperationsColumn();
+            this.ArrangeOperationsColumn();
+            this.UpdateDetailsPane();
+
+            // Buttons are shown or hidden by driver store type; keep the box fitted to them.
+            this.operationsLayout.Layout += (sender, e) => this.FitOperationsBox();
+
+            this.lstDriverStoreEntries.SelectionChanged += (sender, e) => this.UpdateDetailsPane();
+            this.lstDriverStoreEntries.ItemsChanged += (sender, e) =>
+            {
+                this.driverInsights = null;
+                this.UpdateDetailsPane();
+            };
+        }
+
+        // Called after SetupDetailsPane() and again at the end of a language switch, where the new
+        // controls are only scaled to the screen's DPI once the form resumes layout.
+        private void ArrangeOperationsColumn()
+        {
+            // Changing MinimumSize while minimized overwrites WinForms' restore bounds.
+            if (this.WindowState == FormWindowState.Minimized)
+            {
+                return;
+            }
+
+            bool show = Settings.Default.ShowDetailsPane;
+
+            int width = this.OperationsBoxSize().Width + this.operationsColumn.Padding.Horizontal;
+            this.detailsSplitter.MinSize = Math.Max(width, this.LogicalToDeviceUnits(280));
+            this.detailsSplitter.MinExtra = this.LogicalToDeviceUnits(320);
+            this.detailsSplitter.Visible = show;
+            this.operationsColumn.Dock = this.RightToLeft == RightToLeft.Yes ? DockStyle.Left : DockStyle.Right;
+            this.detailsSplitter.Dock = this.operationsColumn.Dock;
+            int minimumWidth = show
+                ? Math.Max(this.compactMinimumWidth, this.detailsSplitter.MinSize + this.detailsSplitter.MinExtra
+                    + this.detailsSplitter.Width + this.Width - this.detailsWorkspace.ClientSize.Width)
+                : this.compactMinimumWidth;
+            if (this.MinimumSize.Width != minimumWidth)
+            {
+                this.MinimumSize = new Size(minimumWidth, this.MinimumSize.Height);
+            }
+            if (show)
+            {
+                width = Math.Max(this.detailsSplitter.MinSize, this.LogicalToDeviceUnits(Settings.Default.DetailsPaneWidth));
+                int available = Math.Max(0, this.detailsWorkspace.ClientSize.Width
+                    - this.detailsSplitter.MinExtra - this.detailsSplitter.Width);
+                width = Math.Min(width, available);
+            }
+
+            this.operationsColumn.Width = width;
+
+            // Hidden, the Operations box takes the whole height again, as it did before the pane.
+            this.gbOptions.Dock = show ? DockStyle.Top : DockStyle.Fill;
+
+            // Docking goes from the back of the z-order to the front: the box docks first and takes
+            // the top, the pane fills what is left. Set it here rather than rely on the order the
+            // controls were added in, which a language switch doesn't keep.
+            this.gbOptions.SendToBack();
+
+            this.detailsPanel.Visible = show;
+            this.FitOperationsBox();
+        }
+
+        // The size the Operations box needs for its buttons, measured from the button panel so it
+        // doesn't depend on the box's current size.
+        private Size OperationsBoxSize()
+        {
+            Size buttons = this.operationsLayout.GetPreferredSize(Size.Empty);
+            Size frame = this.gbOptions.Size - this.gbOptions.DisplayRectangle.Size;
+            return buttons + frame;
+        }
+
+        private void FitOperationsBox()
+        {
+            if (this.gbOptions.Dock == DockStyle.Top)
+            {
+                int height = this.OperationsBoxSize().Height;
+                if (this.gbOptions.Height != height)
+                {
+                    this.gbOptions.Height = height;
+                }
+            }
+        }
+
+        private void UpdateDetailsPane()
+        {
+            // Not detailsPanel.Visible: that stays false until the window itself is shown.
+            if (this.detailsPanel == null || !Settings.Default.ShowDetailsPane)
+            {
+                return;
+            }
+
+            // SelectedObject is null unless exactly one package is selected.
+            DriverStoreEntry entry = this.lstDriverStoreEntries.SelectedObject;
+
+            if (entry != null && this.driverInsights == null)
+            {
+                this.driverInsights = new DriverInsights(
+                    this.lstDriverStoreEntries.Objects ?? Enumerable.Empty<DriverStoreEntry>(),
+                    this.driverStore.SupportDeviceNameColumn);
+            }
+
+            this.detailsPanel.ShowEntry(entry, this.driverInsights);
+        }
+
         private void EnsureOnScreen()
         {
             var workArea = Screen.GetWorkingArea(this);
@@ -396,9 +701,6 @@ namespace Rapr
 
         private async void DSEForm_Shown(object sender, EventArgs e)
         {
-            this.savedBackColor = this.lblStatus.BackColor;
-            this.savedForeColor = this.lblStatus.ForeColor;
-
             this.EnsureOnScreen();
 
             await this.PopulateUIWithDriverStoreEntries().ConfigureAwait(true);
@@ -414,7 +716,7 @@ namespace Rapr
             await this.PopulateUIWithDriverStoreEntries().ConfigureAwait(true);
         }
 
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "<Pending>")]
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Any failure is logged and shown to the user instead of ending the app.")]
         private async Task PopulateUIWithDriverStoreEntries()
         {
             try
@@ -424,6 +726,7 @@ namespace Rapr
                 this.lstDriverStoreEntries.EmptyListMsg = Language.Message_Scanning_Driver_Store;
                 this.lstDriverStoreEntries.ClearObjects();
                 this.driversWithNewerDate.Clear();
+                this.unusedDriversToReview.Clear();
 
                 var driverStoreEntries = await Task.Run(() => this.driverStore.EnumeratePackages()).ConfigureAwait(true);
                 this.lstDriverStoreEntries.SetObjects(driverStoreEntries);
@@ -454,10 +757,10 @@ namespace Rapr
             await this.DeleteDriverStoreEntries(this.lstDriverStoreEntries.CheckedObjects).ConfigureAwait(true);
         }
 
-        private async Task DeleteDriverStoreEntries(IEnumerable entries)
+        private async Task DeleteDriverStoreEntries(IEnumerable<DriverStoreEntry> entries)
         {
             StringBuilder msgWarning = new StringBuilder();
-            var driverStoreEntries = entries.OfType<DriverStoreEntry>()
+            var driverStoreEntries = entries
                 .OrderByColumnName(this.lstDriverStoreEntries.PrimarySortColumn?.AspectName, this.lstDriverStoreEntries.PrimarySortOrder == SortOrder.Ascending)
                 .ThenByColumnName(this.lstDriverStoreEntries.SecondarySortColumn?.AspectName, this.lstDriverStoreEntries.SecondarySortOrder == SortOrder.Ascending)
                 .ToList();
@@ -498,14 +801,26 @@ namespace Rapr
             }
         }
 
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "<Pending>")]
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Any failure is logged and shown to the user instead of ending the app.")]
         private async Task DeleteDriverStorePackages(List<DriverStoreEntry> driverStoreEntries)
         {
+            StringBuilder details = new StringBuilder();
+
+            foreach (DriverStoreEntry item in driverStoreEntries)
+            {
+                details.AppendLine($"{item.DriverPublishedName} - {item.DriverFolderName} - {DriverStoreEntry.GetBytesReadable(item.DriverSize)}");
+            }
+
             bool force = this.cbForceDeletion.Checked;
 
             try
             {
                 this.StartOperation();
+
+                this.ShowStatus(
+                    Status.Normal,
+                    Language.Status_Deleting_Packages,
+                    $"{Language.Status_Deleting_Packages}{Environment.NewLine}{details.ToString().Trim()}");
 
                 (bool allSucceeded, string detailResult, List<DriverStoreEntry> allDriverStoreEntries) = await Task.Run(() =>
                 {
@@ -620,7 +935,7 @@ namespace Rapr
             }
         }
 
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "<Pending>")]
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Any failure is logged and shown to the user instead of ending the app.")]
         private async void ButtonAddDriver_Click(object sender, EventArgs e)
         {
             using (var dialog = new CommonOpenFileDialog { IsFolderPicker = true, EnsurePathExists = true, Title = Language.Dialog_Select_Inf_Folder })
@@ -632,7 +947,17 @@ namespace Rapr
                     string infPath = dialog.FileName;
                     bool installDriver = this.cbAddInstall.Checked;
 
-                    var infFiles = FindInfFile(infPath).ToList();
+                    List<string> infFiles;
+                    try
+                    {
+                        infFiles = FindInfFile(infPath).ToList();
+                    }
+                    catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
+                    {
+                        // e.g. a subfolder we can't read, or a path that is too long in a deep driver bundle.
+                        this.ShowStatus(Status.Error, ex.Message, ex.ToString(), true);
+                        return;
+                    }
 
                     if (infFiles.Count == 0)
                     {
@@ -700,7 +1025,6 @@ namespace Rapr
 
                             return (added, skipped, failed, sb.ToString());
                         }).ConfigureAwait(true);
-
 
                         var allDriverStoreEntries = await Task.Run(() => this.driverStore.EnumeratePackages()).ConfigureAwait(true);
                         this.lstDriverStoreEntries.SetObjects(allDriverStoreEntries);
@@ -779,11 +1103,18 @@ namespace Rapr
 
         private void ContextMenuStrip_Opening(object sender, CancelEventArgs e)
         {
+            if (this.operationInProgress)
+            {
+                e.Cancel = true;
+                return;
+            }
+
             // Check if there are any entries
             if (this.lstDriverStoreEntries.Objects != null)
             {
                 this.ctxMenuSelectAll.Enabled = true;
-                this.ctxMenuSelectOldDrivers.Enabled = true;
+                this.ctxMenuSelectOldDrivers.Enabled = this.driverStore.SupportDeviceNameColumn;
+                this.ctxMenuSelectUnusedDrivers.Enabled = this.driverStore.SupportDeviceNameColumn;
                 this.ctxMenuInvertSelection.Enabled = true;
 
                 if (this.lstDriverStoreEntries.CheckedObjects?.Count > 0)
@@ -803,7 +1134,6 @@ namespace Rapr
                     if (this.lstDriverStoreEntries.CheckedObjects?.Count > 0
                         && this.lstDriverStoreEntries
                             .SelectedObjects
-                            .Cast<object>()
                             .All(i => this.lstDriverStoreEntries.CheckedObjects.Contains(i)))
                     {
                         this.ctxMenuSelect.Text = Language.Context_Deselect;
@@ -815,10 +1145,13 @@ namespace Rapr
 
                     this.ctxMenuSelect.Enabled = true;
 
-                    this.ctxMenuOpenDeviceProperties.Enabled =
-                        !string.IsNullOrEmpty((this.lstDriverStoreEntries.SelectedObject as DriverStoreEntry)?.DeviceId);
-                    this.ctxMenuOpenFolder.Enabled = this.lstDriverStoreEntries.SelectedObjects.Count == 1;
-                    this.ctxMenuCopyFolderPath.Enabled = this.lstDriverStoreEntries.SelectedObjects.Count == 1;
+                    this.ctxMenuOpenDeviceProperties.Enabled = !string.IsNullOrEmpty(this.lstDriverStoreEntries.SelectedObject?.DeviceId);
+
+                    // The folder is unknown when the PnpUtil backend can't match the package to the driver store.
+                    bool hasFolder = this.lstDriverStoreEntries.SelectedObjects.Count == 1
+                        && !string.IsNullOrEmpty(this.lstDriverStoreEntries.SelectedObject?.DriverFolderLocation);
+                    this.ctxMenuOpenFolder.Enabled = hasFolder;
+                    this.ctxMenuCopyFolderPath.Enabled = hasFolder;
                 }
                 else
                 {
@@ -835,6 +1168,7 @@ namespace Rapr
                 this.ctxMenuSelectAll.Enabled = false;
                 this.ctxMenuInvertSelection.Enabled = false;
                 this.ctxMenuSelectOldDrivers.Enabled = false;
+                this.ctxMenuSelectUnusedDrivers.Enabled = false;
                 this.ctxMenuOpenDeviceProperties.Enabled = false;
                 this.ctxMenuOpenFolder.Enabled = false;
                 this.ctxMenuCopyFolderPath.Enabled = false;
@@ -843,53 +1177,40 @@ namespace Rapr
             }
         }
 
+        // The check actions below only change the rows that are shown. While a search hides
+        // some drivers, those keep their check state instead of being checked unseen.
+
         // Function to switch between "selected" and "unselected" states
         private void CtxMenuSelectAll_Click(object sender, EventArgs e)
         {
             // Check if there are any entries
             if (this.lstDriverStoreEntries.Objects != null)
             {
-                if (this.lstDriverStoreEntries.CheckedObjects != null
-                    && this.lstDriverStoreEntries.CheckedObjects.Count != 0)
+                var shown = this.GetShownDrivers();
+                if (this.lstDriverStoreEntries.CheckedObjects?.Count > 0)
                 {
-                    this.lstDriverStoreEntries.UncheckAll();
+                    this.lstDriverStoreEntries.UncheckObjects(shown);
                 }
                 else
                 {
-                    this.lstDriverStoreEntries.CheckAll();
+                    this.lstDriverStoreEntries.CheckObjects(shown);
                 }
             }
         }
 
         private void CtxMenuSelect_Click(object sender, EventArgs e)
         {
-            if (this.lstDriverStoreEntries.Objects != null)
+            var selected = this.lstDriverStoreEntries.SelectedObjects;
+            if (this.lstDriverStoreEntries.Objects != null && selected?.Count > 0)
             {
-                ArrayList list = new ArrayList();
-                if (this.lstDriverStoreEntries.CheckedObjects?.Count > 0)
+                if (selected.All(this.lstDriverStoreEntries.IsChecked))
                 {
-                    list.AddRange(this.lstDriverStoreEntries.CheckedObjects);
+                    this.lstDriverStoreEntries.UncheckObjects(selected);
                 }
-
-                if (this.lstDriverStoreEntries.SelectedObjects?.Count > 0)
+                else
                 {
-                    if (this.lstDriverStoreEntries
-                        .SelectedObjects
-                        .Cast<object>()
-                        .All(i => this.lstDriverStoreEntries.CheckedObjects.Contains(i)))
-                    {
-                        foreach (var item in this.lstDriverStoreEntries.SelectedObjects)
-                        {
-                            list.Remove(item);
-                        }
-                    }
-                    else
-                    {
-                        list.AddRange(this.lstDriverStoreEntries.SelectedObjects);
-                    }
+                    this.lstDriverStoreEntries.CheckObjects(selected);
                 }
-
-                this.lstDriverStoreEntries.CheckedObjects = list;
             }
         }
 
@@ -897,13 +1218,37 @@ namespace Rapr
         {
             if (this.lstDriverStoreEntries.Objects != null)
             {
-
-                this.lstDriverStoreEntries.CheckedObjects = this.lstDriverStoreEntries
-                    .Objects
-                    .Cast<object>()
-                    .Except(this.lstDriverStoreEntries.CheckedObjects.Cast<object>())
-                    .ToList();
+                var shown = this.GetShownDrivers();
+                var shownChecked = shown.Where(this.lstDriverStoreEntries.IsChecked).ToList();
+                this.lstDriverStoreEntries.UncheckObjects(shownChecked);
+                this.lstDriverStoreEntries.CheckObjects(shown.Except(shownChecked).ToList());
             }
+        }
+
+        private List<DriverStoreEntry> GetShownDrivers()
+        {
+            return this.lstDriverStoreEntries.FilteredObjects.Cast<DriverStoreEntry>().ToList();
+        }
+
+        // Old and unused selection looks at every driver, so show them all first.
+        // Otherwise drivers hidden by the search would be checked without being seen.
+        private void ShowAllDriversBeforeStoreWideSelection()
+        {
+            // Text typed just before may still be waiting for the search debounce timer,
+            // which would apply it after the selection. Check the text as well as the filter.
+            bool hasSearchText = !string.IsNullOrEmpty(this.textBoxSearch?.Text);
+            if (this.lstDriverStoreEntries.ModelFilter == null && !hasSearchText)
+            {
+                return;
+            }
+
+            if (hasSearchText)
+            {
+                this.textBoxSearch.Text = string.Empty;
+            }
+
+            this.searchDebounceTimer?.Stop();
+            this.UpdateSearchFilter();
         }
 
         private async void CtxMenuDelete_Click(object sender, EventArgs e)
@@ -916,11 +1261,10 @@ namespace Rapr
 
         private void CtxMenuSelectOldDrivers_Click(object sender, EventArgs e)
         {
-            if (this.lstDriverStoreEntries.Objects != null)
+            if (!this.operationInProgress && this.driverStore.SupportDeviceNameColumn && this.lstDriverStoreEntries.Objects != null)
             {
-                var queryEntries = this.lstDriverStoreEntries
-                    .Objects
-                    .OfType<DriverStoreEntry>();
+                this.ShowAllDriversBeforeStoreWideSelection();
+                var queryEntries = this.lstDriverStoreEntries.Objects;
 
                 // Apply BootCritical filter based on the setting
                 if (!Settings.Default.IncludeBootCriticalInOldDriverSelection)
@@ -928,28 +1272,27 @@ namespace Rapr
                     queryEntries = queryEntries.Where(entry => entry.BootCritical != true);
                 }
 
+                bool isCustomFolder = this.driverStore.Type == DriverStoreType.CustomFolder;
+
                 var driverGroups = queryEntries
-                    .Where(entry => !string.Equals(entry.DriverInfName, "ntprint.inf", StringComparison.OrdinalIgnoreCase))
+                    .Where(entry => !string.IsNullOrWhiteSpace(entry.DriverInfName)
+                        && !string.Equals(entry.DriverInfName, DriverStoreRepository.UnknownInfName, StringComparison.OrdinalIgnoreCase)
+                        && !string.Equals(entry.DriverInfName, "ntprint.inf", StringComparison.OrdinalIgnoreCase))
                     .GroupBy(entry => new { entry.DriverClass, entry.DriverExtensionId, entry.DriverPkgProvider, DriverInfNameLower = entry.DriverInfName.ToLowerInvariant() })
                     .Select(drivers => drivers
-                        .GroupBy(entry => new { entry.DriverVersion, entry.DriverDate })
-                        .OrderByDescending(g => g.Key.DriverVersion)
-                        .ThenByDescending(g => g.Key.DriverDate)
+                        .GroupBy(entry => (Version: entry.DriverVersion, Date: entry.DriverDate))
+                        .OrderByDescending(g => g.Key.Version)
+                        .ThenByDescending(g => g.Key.Date)
                         .ToList())
-                    .Where(versionGroups =>
-                        versionGroups.Count > 1
-                        || versionGroups[0].Count() > 1)
+                    .Where(groups => groups.Count > 1 || groups[0].Count() > 1)
                     .ToList();
-
-                bool isCustomFolder = this.driverStore.Type == DriverStoreType.CustomFolder;
 
                 var oldDriversToSelect = new List<DriverStoreEntry>();
 
                 foreach (var versionGroups in driverGroups)
                 {
                     var newestGroup = versionGroups[0].ToList();
-                    if (newestGroup.Count > 1
-                        && this.IncludeInOldDriverSelection(newestGroup, isCustomFolder))
+                    if (newestGroup.Count > 1 && this.IncludeInOldDriverSelection(newestGroup, isCustomFolder))
                     {
                         oldDriversToSelect.AddRange(newestGroup.Skip(1));
                     }
@@ -966,36 +1309,34 @@ namespace Rapr
                 // Find old drivers whose date is newer than the newest version's date.
                 this.driversWithNewerDate.Clear();
 
-                foreach (var versionGroups in driverGroups.Where(groups => groups.Count > 1))
+                foreach (var groups in driverGroups.Where(g => g.Count > 1))
                 {
-                    var newestDate = versionGroups[0].Key.DriverDate;
+                    var newestDate = groups[0].Key.Date;
 
-                    foreach (var entry in versionGroups.Skip(1)
-                        .Where(g => g.Key.DriverDate > newestDate && this.IncludeInOldDriverSelection(g, isCustomFolder))
+                    foreach (var entry in groups.Skip(1)
+                        .Where(g => g.Key.Date > newestDate && this.IncludeInOldDriverSelection(g, isCustomFolder))
                         .SelectMany(g => g))
                     {
                         this.driversWithNewerDate.Add(entry);
                     }
                 }
 
+                this.lstDriverStoreEntries.CheckedObjects = oldDriversToSelect.ToArray();
+                if (this.cbShowOnlySelectedDrivers?.Checked == true)
+                {
+                    this.ApplyDriverListFilter();
+                }
+
                 if (oldDriversToSelect.Count == 0)
                 {
                     this.ShowStatus(Status.Warning, Language.Message_No_Old_Drivers_Found);
-                }
-                else
-                {
-                    this.lstDriverStoreEntries.CheckedObjects = oldDriversToSelect.ToArray();
-                    if (this.cbShowOnlySelectedDrivers.Checked)
-                    {
-                        this.ApplyDriverListFilter();
-                    }
                 }
             }
         }
 
         private bool IncludeInOldDriverSelection(IEnumerable<DriverStoreEntry> entries, bool isCustomFolder)
         {
-            return isCustomFolder || entries.All(entry => string.IsNullOrEmpty(entry.DeviceName));
+            return isCustomFolder || entries.All(entry => !entry.HasDeviceAssociation);
         }
 
         private void ButtonSelectOldDrivers_Click(object sender, EventArgs e)
@@ -1003,14 +1344,80 @@ namespace Rapr
             this.CtxMenuSelectOldDrivers_Click(sender, e);
         }
 
-        private void ExportDriverList(IEnumerable objects)
+        private void CtxMenuSelectUnusedDrivers_Click(object sender, EventArgs e)
+        {
+            if (!this.operationInProgress && this.driverStore.SupportDeviceNameColumn && this.lstDriverStoreEntries.Objects != null)
+            {
+                if (Settings.Default.WarnBeforeSelectingUnusedDrivers && !this.ConfirmUnusedDriverSelection())
+                {
+                    return;
+                }
+
+                this.ShowAllDriversBeforeStoreWideSelection();
+                var unusedDriversToSelect = this.lstDriverStoreEntries
+                    .Objects
+                    .Where(entry => !entry.HasDeviceAssociation
+                        && (Settings.Default.IncludeBootCriticalInOldDriverSelection || entry.BootCritical != true))
+                    .ToArray();
+
+                this.unusedDriversToReview = new HashSet<DriverStoreEntry>(unusedDriversToSelect);
+                this.lstDriverStoreEntries.CheckedObjects = unusedDriversToSelect;
+
+                if (unusedDriversToSelect.Length == 0)
+                {
+                    this.ShowStatus(Status.Warning, Language.Message_No_Unused_Drivers_Found);
+                }
+                else
+                {
+                    this.ShowStatus(
+                        Status.Warning,
+                        Language.ResourceManager.GetString("Status_Review_Unused_Drivers", Language.Culture));
+                }
+            }
+        }
+
+        private void ButtonSelectUnusedDrivers_Click(object sender, EventArgs e)
+        {
+            this.CtxMenuSelectUnusedDrivers_Click(sender, e);
+        }
+
+        protected virtual bool ConfirmUnusedDriverSelection()
+        {
+            return this.ShowMessageBox(
+                Language.ResourceManager.GetString("Message_Select_Unused_Drivers_Warning", Language.Culture),
+                Language.Message_Title_Warning,
+                MessageBoxButtons.OKCancel,
+                MessageBoxIcon.Warning,
+                MessageBoxDefaultButton.Button2) == DialogResult.OK;
+        }
+
+        // Closing ends the process, which stops a running delete, add or export partway.
+        // Windows shutdown and other non-user closes are not blocked.
+        private bool ShouldKeepOpenForOperation(CloseReason reason)
+        {
+            return this.operationInProgress
+                && reason == CloseReason.UserClosing
+                && !this.ConfirmCloseDuringOperation();
+        }
+
+        protected virtual bool ConfirmCloseDuringOperation()
+        {
+            return this.ShowMessageBox(
+                Language.ResourceManager.GetString("Message_Close_During_Operation", Language.Culture),
+                Language.Message_Title_Warning,
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning,
+                MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+        }
+
+        private void ExportDriverList(IEnumerable<DriverStoreEntry> objects)
         {
             if (objects == null)
             {
                 return;
             }
 
-            List<DriverStoreEntry> driverStoreEntries = objects.OfType<DriverStoreEntry>().ToList();
+            List<DriverStoreEntry> driverStoreEntries = objects.ToList();
 
             if (driverStoreEntries.Count == 0)
             {
@@ -1033,7 +1440,7 @@ namespace Rapr
                     this.ShowStatus(Status.Normal, message, usePopup: true);
                 }
             }
-            catch (Exception ex) when (ex is IOException || ex is SecurityException)
+            catch (Exception ex) when (ex is IOException || ex is SecurityException || ex is UnauthorizedAccessException)
             {
                 this.ShowStatus(Status.Error, string.Format(Language.Export_Failed, ex), usePopup: true);
             }
@@ -1042,6 +1449,7 @@ namespace Rapr
         private void ExitToolStripMenuItem_Click(object sender, EventArgs e)
         {
             Application.Exit();
+            return;
         }
 
         private void SwitchCulture(object sender, EventArgs e)
@@ -1049,6 +1457,10 @@ namespace Rapr
             if ((sender as ToolStripMenuItem)?.Tag is CultureInfo ci)
             {
                 byte[] driverStoreViewState = this.lstDriverStoreEntries.SaveState();
+
+                // SaveState/RestoreState only keep the primary sort column, so carry the secondary one over by hand.
+                int secondarySortColumnIndex = this.lstDriverStoreEntries.AllColumns.IndexOf(this.lstDriverStoreEntries.SecondarySortColumn);
+                SortOrder secondarySortOrder = this.lstDriverStoreEntries.SecondarySortOrder;
 
                 Thread.CurrentThread.CurrentCulture = ci;
                 Thread.CurrentThread.CurrentUICulture = ci;
@@ -1060,16 +1472,27 @@ namespace Rapr
                 this.Controls.Clear();
                 this.InitializeComponent();
                 this.BuildLanguageMenu();
+                this.SetupOptionsMenu();
+                this.SetupDetailsPane();
+                DriverStoreTheme.Attach(this);
                 this.RightToLeft = ci.TextInfo.IsRightToLeft ? RightToLeft.Yes : RightToLeft.No;
                 this.RightToLeftLayout = ci.TextInfo.IsRightToLeft;
                 this.SetupListViewColumns();
                 this.lstDriverStoreEntries.RestoreState(driverStoreViewState);
+
+                if (secondarySortColumnIndex >= 0)
+                {
+                    this.lstDriverStoreEntries.SecondarySortColumn = this.lstDriverStoreEntries.AllColumns[secondarySortColumnIndex];
+                    this.lstDriverStoreEntries.SecondarySortOrder = secondarySortOrder;
+                }
+
                 this.lstDriverStoreEntries.RightToLeft = this.RightToLeft;
                 this.lstDriverStoreEntries.RightToLeftLayout = this.RightToLeftLayout;
                 this.UpdateDriverStore(this.driverStore);
 
                 this.DSEForm_Shown(sender, e);
                 this.ResumeLayout();
+                this.ArrangeOperationsColumn();
                 Application.DoEvents();
 
                 Settings.Default.Language = ci;
@@ -1110,6 +1533,96 @@ namespace Rapr
         private void ExportAllDriverListToolStripMenuItem_Click(object sender, EventArgs e)
         {
             ExportDriverList(this.lstDriverStoreEntries.Objects);
+        }
+
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Any failure is logged and shown to the user instead of ending the app.")]
+        private async void RemoveGhostDevicesToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (this.driverStore.Type != DriverStoreType.Online)
+            {
+                return;
+            }
+
+            List<GhostDevice> ghostDevices;
+            try
+            {
+                this.StartOperation();
+                this.ShowStatus(Status.Normal, Language.ResourceManager.GetString("Status_Scanning_Ghost_Devices", Language.Culture));
+                ghostDevices = await Task.Run(() => ConfigManager.GetGhostDevices()).ConfigureAwait(true);
+            }
+            catch (Exception ex)
+            {
+                this.ShowStatus(Status.Error, ex.Message, ex.ToString(), true);
+                return;
+            }
+            finally
+            {
+                this.EndOperation();
+            }
+
+            if (ghostDevices.Count == 0)
+            {
+                this.ShowStatus(Status.Normal, Language.ResourceManager.GetString("Message_No_Ghost_Devices", Language.Culture), usePopup: true);
+                return;
+            }
+
+            List<GhostDevice> selected;
+            using (var form = new GhostDevicesForm(ghostDevices) { RightToLeft = this.RightToLeft, RightToLeftLayout = this.RightToLeftLayout })
+            {
+                if (form.ShowDialog(this) != DialogResult.OK)
+                {
+                    this.UpdateCheckedItemSize();
+                    return;
+                }
+
+                selected = form.SelectedDevices;
+            }
+
+            if (selected.Count == 0
+                || DialogResult.OK != this.ShowMessageBox(
+                    string.Format(Language.ResourceManager.GetString("Message_Confirm_Remove_Ghost_Devices", Language.Culture), selected.Count),
+                    Language.Message_Title_Warning,
+                    MessageBoxButtons.OKCancel,
+                    MessageBoxIcon.Warning,
+                    MessageBoxDefaultButton.Button2))
+            {
+                this.UpdateCheckedItemSize();
+                return;
+            }
+
+            try
+            {
+                this.StartOperation();
+                this.ShowStatus(Status.Normal, Language.ResourceManager.GetString("Status_Removing_Ghost_Devices", Language.Culture));
+                var failed = await Task.Run(() => selected.Where(device => !ConfigManager.TryRemoveGhostDevice(device.InstanceId)).ToList()).ConfigureAwait(true);
+
+                if (failed.Count == 0)
+                {
+                    this.ShowStatus(
+                        Status.Success,
+                        string.Format(Language.ResourceManager.GetString("Message_Remove_Ghost_Devices_Success", Language.Culture), selected.Count),
+                        usePopup: true);
+                }
+                else
+                {
+                    string message = string.Format(Language.ResourceManager.GetString("Message_Remove_Ghost_Devices_Error", Language.Culture), failed.Count, selected.Count);
+                    this.ShowStatus(
+                        Status.Error,
+                        $"{message}{Environment.NewLine}{string.Join(Environment.NewLine, failed)}",
+                        usePopup: true);
+                }
+            }
+            catch (Exception ex)
+            {
+                this.ShowStatus(Status.Error, ex.Message, ex.ToString(), true);
+            }
+            finally
+            {
+                this.EndOperation();
+            }
+
+            // Packages that only served the removed devices now show up as unused.
+            await this.PopulateUIWithDriverStoreEntries().ConfigureAwait(true);
         }
 
         private void RunAsAdminToolStripMenuItem_Click(object sender, EventArgs e)
@@ -1159,10 +1672,25 @@ namespace Rapr
 
         private void DSEForm_FormClosing(object sender, FormClosingEventArgs e)
         {
+            if (this.ShouldKeepOpenForOperation(e.CloseReason))
+            {
+                e.Cancel = true;
+                return;
+            }
+
             Settings.Default.DriverStoreViewState = Convert.ToBase64String(this.lstDriverStoreEntries.SaveState());
 
-            Settings.Default.WindowState = this.WindowState;
-            Settings.Default.WindowLocation = this.Location;
+            if (this.WindowState == FormWindowState.Minimized)
+            {
+                // Don't reopen minimized, and don't save the off-screen (-32000, -32000) position.
+                Settings.Default.WindowState = FormWindowState.Normal;
+                Settings.Default.WindowLocation = this.RestoreBounds.Location;
+            }
+            else
+            {
+                Settings.Default.WindowState = this.WindowState;
+                Settings.Default.WindowLocation = this.Location;
+            }
 
             if (this.WindowState == FormWindowState.Normal)
             {
@@ -1178,9 +1706,13 @@ namespace Rapr
 
         private void LstDriverStoreEntries_ItemChecked(object sender, ItemCheckedEventArgs e)
         {
-            this.UpdateCheckedItemSizeTimer.Change(Delay, RefreshTime);
+            if (!this.operationInProgress)
+            {
+                this.UpdateCheckedItemSizeTimer?.Stop();
+                this.UpdateCheckedItemSizeTimer?.Start();
+            }
 
-            if (this.cbShowOnlySelectedDrivers.Checked)
+            if (this.cbShowOnlySelectedDrivers?.Checked == true)
             {
                 this.ApplyDriverListFilter();
             }
@@ -1188,31 +1720,38 @@ namespace Rapr
 
         private void CbSelectWinPEDrivers_CheckedChanged(object sender, EventArgs e)
         {
-            if (!this.cbSelectWinPEDrivers.Checked)
+            if (this.cbSelectWinPEDrivers?.Checked != true)
             {
                 return;
             }
 
             if (this.lstDriverStoreEntries.Objects == null)
             {
-                this.cbSelectWinPEDrivers.Checked = false;
+                if (this.cbSelectWinPEDrivers != null)
+                {
+                    this.cbSelectWinPEDrivers.Checked = false;
+                }
+
                 return;
             }
 
             var winPEDrivers = this.lstDriverStoreEntries.Objects
-                .OfType<DriverStoreEntry>()
                 .Where(entry => entry.WinPEDriver == true)
                 .ToList();
 
             if (winPEDrivers.Count == 0)
             {
-                this.cbSelectWinPEDrivers.Checked = false;
+                if (this.cbSelectWinPEDrivers != null)
+                {
+                    this.cbSelectWinPEDrivers.Checked = false;
+                }
+
                 this.ShowStatus(Status.Warning, Language.Message_No_WinPE_Drivers_Found);
                 return;
             }
 
             this.lstDriverStoreEntries.CheckedObjects = winPEDrivers.ToArray();
-            if (this.cbShowOnlySelectedDrivers.Checked)
+            if (this.cbShowOnlySelectedDrivers?.Checked == true)
             {
                 this.ApplyDriverListFilter();
             }
@@ -1225,7 +1764,12 @@ namespace Rapr
 
         private void UpdateCheckedItemSize()
         {
-            IList checkedObjects = this.lstDriverStoreEntries.CheckedObjects;
+            if (this.operationInProgress)
+            {
+                return;
+            }
+
+            IList<DriverStoreEntry> checkedObjects = this.lstDriverStoreEntries.CheckedObjects;
 
             if (checkedObjects?.Count > 0)
             {
@@ -1234,7 +1778,7 @@ namespace Rapr
 
                 foreach (DriverStoreEntry item in checkedObjects)
                 {
-                    totalSize += item.DriverSize;
+                    totalSize += Math.Max(item.DriverSize, 0);
                     driverList.Add($"{item.DriverPublishedName} - {item.DriverFolderName} - {DriverStoreEntry.GetBytesReadable(item.DriverSize)}");
                 }
 
@@ -1249,21 +1793,40 @@ namespace Rapr
                 this.ShowStatus(Status.Normal, Language.Status_No_Drivers_Selected);
             }
 
-            this.buttonDeleteDriver.Enabled = this.lstDriverStoreEntries.CheckedObjects.Count > 0;
-            this.exportSelectedDriverListToolStripMenuItem.Enabled = this.buttonDeleteDriver.Enabled;
-            if (this.cbForceDeletion.Visible)
-            {
-                this.cbForceDeletion.Enabled = this.buttonDeleteDriver.Enabled;
-            }
-            this.buttonExportDrivers.Enabled = this.buttonDeleteDriver.Enabled;
+            this.UpdateSelectionActions();
+        }
+
+        private void UpdateSelectionActions()
+        {
+            bool hasCheckedDrivers = !this.operationInProgress && this.lstDriverStoreEntries.CheckedObjects.Count > 0;
+            this.buttonDeleteDriver.Enabled = hasCheckedDrivers;
+            this.exportSelectedDriverListToolStripMenuItem.Enabled = hasCheckedDrivers;
+            this.cbForceDeletion.Enabled = hasCheckedDrivers && this.driverStore.SupportForceDeletion;
+            this.buttonExportDrivers.Enabled = hasCheckedDrivers && this.driverStore.SupportExportDriver;
         }
 
         private void UpdateColumnSize()
         {
-            // Make the column size fit both header and content.
-            for (var i = 0; i < this.lstDriverStoreEntries.Columns.Count - 1; i++)
+            var list = this.lstDriverStoreEntries;
+
+            // The header also draws the sort arrow, plus the sort priority when sorting by two
+            // columns, which the automatic width doesn't count ("Driver Date" became "Drive...").
+            // ObjectListView draws the arrow 16 pixels wide.
+            int sortIndicatorWidth = 16 + this.LogicalToDeviceUnits(4);
+            if (list.SortDescriptions.Count > 1)
             {
-                this.lstDriverStoreEntries.Columns[i].Width = -2;
+                sortIndicatorWidth += TextRenderer.MeasureText("9", list.Font).Width;
+            }
+
+            // Make the column size fit both header and content.
+            for (var i = 0; i < list.Columns.Count - 1; i++)
+            {
+                list.Columns[i].Width = -2;
+
+                if (list.ShowSortIndicators && list.Columns[i] is OLVColumn column && list.GetSortPriority(column) > 0)
+                {
+                    column.Width += sortIndicatorWidth;
+                }
             }
         }
 
@@ -1271,26 +1834,44 @@ namespace Rapr
         {
             if (this.lstDriverStoreEntries.SelectedObject != null)
             {
-                DriverStoreEntry item = (DriverStoreEntry)this.lstDriverStoreEntries.SelectedObject;
+                DriverStoreEntry item = this.lstDriverStoreEntries.SelectedObject;
                 Process.Start("rundll32.exe", $"devmgr.dll,DeviceProperties_RunDLL /MachineName \"\" /DeviceID \"{item.DeviceId}\"");
             }
         }
 
         private void CtxMenuOpenFolder_Click(object sender, EventArgs e)
         {
-            if (this.lstDriverStoreEntries.SelectedObject != null)
+            this.OpenDriverFolder(this.lstDriverStoreEntries.SelectedObject);
+        }
+
+        private void OpenDriverFolder(DriverStoreEntry item)
+        {
+            if (string.IsNullOrEmpty(item?.DriverFolderLocation))
             {
-                DriverStoreEntry item = (DriverStoreEntry)this.lstDriverStoreEntries.SelectedObject;
-                Process.Start("explorer.exe", "/select, " + Path.Combine(item.DriverFolderLocation, item.DriverInfName));
+                return;
             }
+
+            // Path.Combine throws on a null INF name, so open the folder itself then.
+            if (string.IsNullOrEmpty(item.DriverInfName))
+            {
+                Process.Start("explorer.exe", item.DriverFolderLocation);
+                return;
+            }
+
+            Process.Start("explorer.exe", "/select, " + Path.Combine(item.DriverFolderLocation, item.DriverInfName));
         }
 
         private void CtxMenuCopyFolderPath_Click(object sender, EventArgs e)
         {
             if (this.lstDriverStoreEntries.SelectedObject != null)
             {
-                DriverStoreEntry item = (DriverStoreEntry)this.lstDriverStoreEntries.SelectedObject;
-                Clipboard.SetText(item.DriverFolderLocation);
+                DriverStoreEntry item = this.lstDriverStoreEntries.SelectedObject;
+
+                // Clipboard.SetText throws ArgumentNullException for an empty string.
+                if (!string.IsNullOrEmpty(item.DriverFolderLocation))
+                {
+                    Clipboard.SetText(item.DriverFolderLocation);
+                }
             }
         }
 
@@ -1340,19 +1921,25 @@ namespace Rapr
         private void LstDriverStoreEntries_FormatCell(object sender, BrightIdeasSoftware.FormatCellEventArgs e)
         {
             DriverStoreEntry entry = (DriverStoreEntry)e.Model;
+            if (this.themeColors.HighContrast && e.Item.Checked)
+            {
+                e.SubItem.ForeColor = this.themeColors.HighlightTextColor;
+                return;
+            }
 
             if (e.ColumnIndex == this.deviceNameColumn.Index)
             {
                 if (entry.DevicePresent == false)
                 {
-                    e.SubItem.ForeColor = Color.Gray;
+                    e.SubItem.ForeColor = this.themeColors.GrayTextColor;
                 }
             }
             else if (e.ColumnIndex == this.driverDateColumn.Index)
             {
                 if (this.driversWithNewerDate.Contains(entry))
                 {
-                    e.SubItem.ForeColor = Color.OrangeRed;
+                    e.SubItem.ForeColor = this.themeColors.HighContrast ? this.themeColors.TextColor
+                        : this.themeColors.Dark ? Color.FromArgb(255, 160, 120) : Color.OrangeRed;
                 }
             }
         }
@@ -1361,63 +1948,78 @@ namespace Rapr
         {
             if (e.Item.Checked)
             {
-                e.Item.BackColor = Color.FromArgb(unchecked((int)0xFFCBE8F6));
+                e.Item.BackColor = this.themeColors.HighContrast ? this.themeColors.HighlightColor
+                    : this.themeColors.Dark ? Color.FromArgb(40, 65, 80) : Color.FromArgb(203, 232, 246);
+                if (this.themeColors.HighContrast)
+                {
+                    e.Item.ForeColor = this.themeColors.HighlightTextColor;
+                }
             }
         }
 
         private void StartOperation()
         {
+            this.operationInProgress = true;
+            this.UpdateCheckedItemSizeTimer?.Stop();
             this.toolStripProgressBar1.Visible = true;
             this.lstDriverStoreEntries.Enabled = false;
             this.buttonEnumerate.Enabled = false;
             this.buttonAddDriver.Enabled = false;
-            if (this.cbAddInstall.Visible)
-            {
-                this.cbAddInstall.Enabled = false;
-            }
-            this.buttonDeleteDriver.Enabled = false;
-            if (this.cbForceDeletion.Visible)
-            {
-                this.cbForceDeletion.Enabled = false;
-            }
+            this.cbAddInstall.Enabled = false;
+            this.UpdateSelectionActions();
             this.buttonSelectOldDrivers.Enabled = false;
-            this.buttonExportDrivers.Enabled = false;
+            this.buttonSelectUnusedDrivers.Enabled = false;
             this.buttonExportAllDrivers.Enabled = false;
-            this.cbSelectWinPEDrivers.Enabled = false;
-            this.cbShowOnlySelectedDrivers.Enabled = false;
+            if (this.cbSelectWinPEDrivers != null)
+            {
+                this.cbSelectWinPEDrivers.Enabled = false;
+            }
+
+            if (this.cbShowOnlySelectedDrivers != null)
+            {
+                this.cbShowOnlySelectedDrivers.Enabled = false;
+            }
+
             this.chooseDriverStoreToolStripMenuItem.Enabled = false;
-            this.exportSelectedDriverListToolStripMenuItem.Enabled = false;
+            this.removeGhostDevicesToolStripMenuItem.Enabled = false;
             this.exportAllDriverListToolStripMenuItem.Enabled = false;
             this.languageToolStripMenuItem.Enabled = false;
             this.optionsStripMenuItem.Enabled = false;
+            // Help > About can apply an update, which exits the app.
+            this.helpToolStripMenuItem.Enabled = false;
+            this.exitToolStripMenuItem.Enabled = false;
             this.textBoxSearch.Enabled = false;
         }
 
         private void EndOperation()
         {
+            this.operationInProgress = false;
             this.toolStripProgressBar1.Visible = false;
             this.lstDriverStoreEntries.Enabled = true;
             this.buttonEnumerate.Enabled = true;
             this.buttonAddDriver.Enabled = true;
-            if (this.cbAddInstall.Visible)
+            this.cbAddInstall.Enabled = this.driverStore.SupportAddInstall;
+            this.UpdateSelectionActions();
+            this.buttonSelectOldDrivers.Enabled = this.driverStore.SupportDeviceNameColumn;
+            this.buttonSelectUnusedDrivers.Enabled = this.driverStore.Type != DriverStoreType.CustomFolder && this.driverStore.SupportDeviceNameColumn;
+            this.buttonExportAllDrivers.Enabled = this.driverStore.SupportExportAllDrivers && this.lstDriverStoreEntries.Objects != null;
+            if (this.cbSelectWinPEDrivers != null)
             {
-                this.cbAddInstall.Enabled = this.driverStore.SupportAddInstall;
+                this.cbSelectWinPEDrivers.Enabled = this.lstDriverStoreEntries.Objects != null;
             }
-            this.buttonDeleteDriver.Enabled = this.lstDriverStoreEntries.CheckedObjects.Count > 0;
-            if (this.cbForceDeletion.Visible)
+
+            if (this.cbShowOnlySelectedDrivers != null)
             {
-                this.cbForceDeletion.Enabled = this.buttonDeleteDriver.Enabled && this.driverStore.SupportForceDeletion;
+                this.cbShowOnlySelectedDrivers.Enabled = this.lstDriverStoreEntries.Objects != null;
             }
-            this.buttonSelectOldDrivers.Enabled = true;
-            this.buttonExportDrivers.Enabled = this.buttonDeleteDriver.Enabled;
-            this.buttonExportAllDrivers.Enabled = this.lstDriverStoreEntries.Objects != null;
-            this.cbSelectWinPEDrivers.Enabled = this.lstDriverStoreEntries.Objects != null;
-            this.cbShowOnlySelectedDrivers.Enabled = this.lstDriverStoreEntries.Objects != null;
+
             this.chooseDriverStoreToolStripMenuItem.Enabled = true;
-            this.exportSelectedDriverListToolStripMenuItem.Enabled = this.lstDriverStoreEntries.CheckedObjects.Count > 0;
+            this.removeGhostDevicesToolStripMenuItem.Enabled = this.driverStore.Type == DriverStoreType.Online;
             this.exportAllDriverListToolStripMenuItem.Enabled = this.lstDriverStoreEntries.Objects != null;
             this.languageToolStripMenuItem.Enabled = true;
             this.optionsStripMenuItem.Enabled = true;
+            this.helpToolStripMenuItem.Enabled = true;
+            this.exitToolStripMenuItem.Enabled = true;
             this.textBoxSearch.Enabled = true;
         }
 
@@ -1431,22 +2033,60 @@ namespace Rapr
 
         private void ShowDriverPackageProgress(string statusFormat, int currentIndex, int totalCount, string displayName)
         {
-            this.BeginInvoke((Action)(() =>
-                this.ShowStatus(
-                    Status.Normal,
-                    string.Format(statusFormat, currentIndex, totalCount, displayName))));
+            Action update = () =>
+            {
+                if (this.lblStatus != null)
+                {
+                    this.ShowStatus(
+                        Status.Normal,
+                        string.Format(statusFormat, currentIndex, totalCount, displayName));
+                }
+            };
+
+            try
+            {
+                Control marshalingControl = this.lblStatus?.GetCurrentParent();
+                if (marshalingControl != null && marshalingControl.IsHandleCreated)
+                {
+                    marshalingControl.BeginInvoke(update);
+                    return;
+                }
+            }
+            catch
+            {
+            }
+
+            try
+            {
+                update();
+            }
+            catch
+            {
+            }
         }
 
         private void ShowStatus(Status status, string text, string detail = null, bool usePopup = false)
         {
             this.lblStatus.Text = text.Replace("\r\n", "\n").Replace("\n", " ");
+            bool requiresReview = this.lstDriverStoreEntries.CheckedObjects?
+                .Any(this.unusedDriversToReview.Contains) == true;
+            this.currentStatus = status;
+            this.statusRequiresReview = requiresReview;
+            if (requiresReview)
+            {
+                string reminder = Language.ResourceManager.GetString("Status_Review_Unused_Drivers", Language.Culture);
+                if (!this.lblStatus.Text.Contains(reminder))
+                {
+                    this.lblStatus.Text += " " + reminder;
+                }
+            }
+
             string detailToLog = string.IsNullOrEmpty(detail) ? text : detail;
+            this.ApplyStatusColors();
 
             switch (status)
             {
                 case Status.Error:
-                    this.lblStatus.BackColor = Color.FromArgb(0xFF, 0x00, 0x33);
-                    this.lblStatus.ForeColor = Color.White;
                     Trace.TraceError(detailToLog);
 
                     if (usePopup)
@@ -1457,8 +2097,6 @@ namespace Rapr
                     break;
 
                 case Status.Success:
-                    this.lblStatus.BackColor = Color.LightGreen;
-                    this.lblStatus.ForeColor = Color.Black;
                     Trace.TraceInformation(detailToLog);
 
                     if (usePopup)
@@ -1469,8 +2107,6 @@ namespace Rapr
                     break;
 
                 case Status.Warning:
-                    this.lblStatus.BackColor = Color.Yellow;
-                    this.lblStatus.ForeColor = Color.Black;
                     Trace.TraceWarning(detailToLog);
 
                     if (usePopup)
@@ -1481,8 +2117,6 @@ namespace Rapr
                     break;
 
                 case Status.Normal:
-                    this.lblStatus.BackColor = this.savedBackColor;
-                    this.lblStatus.ForeColor = this.savedForeColor;
                     Trace.TraceInformation(detailToLog);
 
                     if (usePopup)
@@ -1492,9 +2126,30 @@ namespace Rapr
 
                     break;
             }
+
         }
 
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "<Pending>")]
+        private void ApplyStatusColors()
+        {
+            Color error = this.themeColors.HighContrast ? this.themeColors.HighlightColor
+                : this.themeColors.Dark ? Color.FromArgb(125, 35, 45) : Color.FromArgb(255, 0, 51);
+            Color warning = this.themeColors.HighContrast ? this.themeColors.HighlightColor
+                : this.themeColors.Dark ? Color.FromArgb(100, 75, 15) : Color.Yellow;
+            Color success = this.themeColors.HighContrast ? this.themeColors.HighlightColor
+                : this.themeColors.Dark ? Color.FromArgb(30, 80, 45) : Color.LightGreen;
+            this.lblStatus.BackColor = this.currentStatus == Status.Error ? error
+                : this.statusRequiresReview || this.currentStatus == Status.Warning ? warning
+                : this.currentStatus == Status.Success ? success : this.savedBackColor;
+            this.lblStatus.ForeColor = this.currentStatus == Status.Normal && !this.statusRequiresReview
+                ? this.savedForeColor : this.themeColors.HighContrast ? this.themeColors.HighlightTextColor
+                    : this.themeColors.Dark ? this.themeColors.TextColor : Color.Black;
+            if (this.currentStatus == Status.Error && !this.themeColors.HighContrast)
+            {
+                this.lblStatus.ForeColor = Color.White;
+            }
+        }
+
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Any failure is logged and shown to the user instead of ending the app.")]
         private async void ButtonExportAllDrivers_Click(object sender, EventArgs e)
         {
             using (var dialog = new CommonOpenFileDialog { IsFolderPicker = true })
@@ -1511,6 +2166,7 @@ namespace Rapr
 
                         if (result)
                         {
+                            this.unusedDriversToReview.Clear();
                             this.ShowStatus(Status.Success, Language.Message_Export_All_Drivers_Success);
                         }
                         else
@@ -1538,36 +2194,6 @@ namespace Rapr
                 bool allSucceeded = true;
                 int totalCount = driverStoreEntries.Count;
                 int currentIndex = 0;
-
-                if (!this.driverStore.SupportExportDriver)
-                {
-                    // Bulk export path — show per-driver progress instead of a single status message
-                    foreach (DriverStoreEntry entry in driverStoreEntries)
-                    {
-                        currentIndex++;
-                        this.ShowDriverPackageProgress(
-                            Language.Status_Exporting_Driver,
-                            currentIndex,
-                            totalCount,
-                            entry.DriverInfName);
-
-                        try
-                        {
-                            if (!this.driverStore.ExportDriver(entry, destinationPath))
-                            {
-                                Trace.TraceError($"Failed to export driver package '{entry.DriverInfName}'.");
-                                allSucceeded = false;
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            Trace.TraceError($"Failed to export driver package '{entry.DriverInfName}': {ex}");
-                            allSucceeded = false;
-                        }
-                    }
-
-                    return allSucceeded;
-                }
 
                 foreach (DriverStoreEntry entry in driverStoreEntries)
                 {
@@ -1597,7 +2223,12 @@ namespace Rapr
             }).ConfigureAwait(true);
         }
 
-        private DialogResult ShowMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon)
+        private DialogResult ShowMessageBox(
+            string text,
+            string caption,
+            MessageBoxButtons buttons,
+            MessageBoxIcon icon,
+            MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.Button1)
         {
             return FlexibleMessageBox.Show(
                 this,
@@ -1605,7 +2236,7 @@ namespace Rapr
                 caption,
                 buttons,
                 icon,
-                MessageBoxDefaultButton.Button1);
+                defaultButton);
         }
 
         private async void UseNativeDriveStoreStripMenuItem_Click(object sender, System.EventArgs e)
@@ -1627,6 +2258,21 @@ namespace Rapr
         {
             Settings.Default.IncludeBootCriticalInOldDriverSelection = this.includeBootCriticalDriversStripMenuItem.Checked;
             Settings.Default.Save();
+        }
+
+        private void WarnBeforeSelectingUnusedDriversStripMenuItem_Click(object sender, System.EventArgs e)
+        {
+            Settings.Default.WarnBeforeSelectingUnusedDrivers = this.warnBeforeSelectingUnusedDriversStripMenuItem.Checked;
+            Settings.Default.Save();
+        }
+
+        private void ShowDetailsPaneStripMenuItem_Click(object sender, System.EventArgs e)
+        {
+            Settings.Default.ShowDetailsPane = this.showDetailsPaneStripMenuItem.Checked;
+            Settings.Default.Save();
+
+            this.ArrangeOperationsColumn();
+            this.UpdateDetailsPane();
         }
 
         private async void CtxMenuExportDriver_Click(object sender, System.EventArgs e)
@@ -1655,13 +2301,12 @@ namespace Rapr
             }
         }
 
-        private async Task ExportDrivers(IEnumerable entries, string destinationPath)
+        private async Task ExportDrivers(IEnumerable<DriverStoreEntry> entries, string destinationPath)
         {
             try
             {
                 var driverStoreEntries = entries
-                    ?.OfType<DriverStoreEntry>()
-                    .OrderByColumnName(this.lstDriverStoreEntries.PrimarySortColumn?.AspectName, this.lstDriverStoreEntries.PrimarySortOrder == SortOrder.Ascending)
+                    ?.OrderByColumnName(this.lstDriverStoreEntries.PrimarySortColumn?.AspectName, this.lstDriverStoreEntries.PrimarySortOrder == SortOrder.Ascending)
                     .ThenByColumnName(this.lstDriverStoreEntries.SecondarySortColumn?.AspectName, this.lstDriverStoreEntries.SecondarySortOrder == SortOrder.Ascending)
                     .ToList();
 
@@ -1685,7 +2330,18 @@ namespace Rapr
                                 totalCount,
                                 entry.DriverInfName);
 
-                            bool succeeded = this.driverStore.ExportDriver(entry, destinationPath);
+                            bool succeeded;
+                            try
+                            {
+                                succeeded = this.driverStore.ExportDriver(entry, destinationPath);
+                            }
+                            catch (Exception ex) when (ex is Win32Exception || ex is IOException || ex is UnauthorizedAccessException)
+                            {
+                                // Keep exporting the remaining packages; report this one as failed.
+                                Trace.TraceError($"Failed to export driver package '{entry.DriverPublishedName}': {ex}");
+                                succeeded = false;
+                            }
+
                             string resultTxt = string.Format(
                                 succeeded ? Language.Message_Export_Success : Language.Message_Export_Fail,
                                 entry.DriverPublishedName,
@@ -1706,6 +2362,7 @@ namespace Rapr
 
                     if (allSucceeded)
                     {
+                        this.unusedDriversToReview.ExceptWith(driverStoreEntries);
                         this.ShowStatus(Status.Success, Language.Message_Export_Drivers_Success);
                     }
                     else
@@ -1727,7 +2384,8 @@ namespace Rapr
         private void TextBoxSearch_TextChanged(object sender, EventArgs e)
         {
             // Reset the debounce timer
-            this.searchDebounceTimer?.Change(SearchDebounceDelay, Timeout.Infinite);
+            this.searchDebounceTimer?.Stop();
+            this.searchDebounceTimer?.Start();
         }
 
         private void UpdateSearchFilter()
@@ -1737,8 +2395,8 @@ namespace Rapr
 
         private void ApplyDriverListFilter()
         {
-            bool showOnlySelected = this.cbShowOnlySelectedDrivers.Checked;
-            string searchText = this.textBoxSearch.Text;
+            bool showOnlySelected = this.cbShowOnlySelectedDrivers?.Checked == true;
+            string searchText = this.textBoxSearch?.Text;
             bool hasSearch = !string.IsNullOrWhiteSpace(searchText);
 
             if (!showOnlySelected && !hasSearch)
@@ -1789,7 +2447,14 @@ namespace Rapr
             if (hasSearch)
             {
                 TextMatchFilter textFilter = TextMatchFilter.Contains(this.lstDriverStoreEntries, searchText);
-                this.lstDriverStoreEntries.DefaultRenderer = new HighlightTextRenderer(textFilter);
+                var renderer = new HighlightTextRenderer(textFilter);
+                if (this.themeColors.Dark || this.themeColors.HighContrast)
+                {
+                    renderer.FillBrush = null;
+                    renderer.FramePen = this.themeColors.HighContrast ? SystemPens.Highlight : Pens.LightSkyBlue;
+                }
+
+                this.lstDriverStoreEntries.DefaultRenderer = renderer;
             }
             else
             {
@@ -1801,11 +2466,15 @@ namespace Rapr
 
         private IEnumerable<string> FindInfFile(string infPath)
         {
-            // Search for *.inf files in the current directory  
+            // Search for *.inf files in the current directory. A package folder can hold several INFs, so add them all.
             var infFiles = Directory.GetFiles(infPath, "*.inf", SearchOption.TopDirectoryOnly);
             if (infFiles.Length > 0)
             {
-                yield return infFiles[0];
+                foreach (var infFile in infFiles)
+                {
+                    yield return infFile;
+                }
+
                 yield break;
             }
 

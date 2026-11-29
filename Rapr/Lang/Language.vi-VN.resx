@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -61,8 +61,7 @@
             : using a System.ComponentModel.TypeConverter
             : and then encoded with base64 encoding.
     -->
-  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema"
-    xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
     <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
     <xsd:element name="root" msdata:IsDataSet="true">
       <xsd:complexType>
@@ -284,6 +283,12 @@ Giấy phép:
   <data name="Dialog_Export_Filters" xml:space="preserve">
     <value>Tệp CSV | *.csv</value>
   </data>
+  <data name="Status_Adding_Package" xml:space="preserve">
+    <value>Đang thêm gói driver...</value>
+  </data>
+  <data name="Status_Deleting_Packages" xml:space="preserve">
+    <value>Đang xoá các gói driver...</value>
+  </data>
   <data name="Message_Delete_Package" xml:space="preserve">
     <value>Đã xoá {0} ({1}) khỏi kho driver.</value>
     <comment>{0} - Placeholder for inf package file
@@ -433,7 +438,12 @@ Giấy phép:
   <data name="Message_Export_Drivers_Success" xml:space="preserve">
     <value>Xuất gói driver thành công.</value>
   </data>
-  
+  <data name="Status_Exporting_All_Drivers" xml:space="preserve">
+    <value>Đang xuất tất cả gói driver...</value>
+  </data>
+  <data name="Status_Exporting_Drivers" xml:space="preserve">
+    <value>Đang xuất gói driver...</value>
+  </data>
   <data name="Button_Cancel" xml:space="preserve">
     <value>&amp;Hủy</value>
   </data>
@@ -516,4 +526,136 @@ Vui lòng chọn thư mục gốc của bản cài Windows hoặc image (thư m�
   <data name="Update_Failed" xml:space="preserve">
     <value>(Cập nhật thất bại: {0})</value>
     <comment>{0} - Placeholder for error message</comment>
-  </data></root>
+  </data>
+  <data name="Button_Select_Unused" xml:space="preserve">
+    <value>Chọn driver không &amp;sử dụng</value>
+  </data>
+  <data name="Context_Select_Unused" xml:space="preserve">
+    <value>Chọn các driver không &amp;sử dụng</value>
+  </data>
+  <data name="Message_No_Unused_Drivers_Found" xml:space="preserve">
+    <value>Không tìm thấy driver nào không có thiết bị hiện hữu.</value>
+  </data>
+  <data name="Message_Select_Unused_Drivers_Warning" xml:space="preserve">
+    <value>"Chọn driver không sử dụng" chọn các driver không có thiết bị liên kết, chứ không phải các driver đã được xác nhận là có thể xóa an toàn.
+Các driver thiết yếu của phần mềm diệt virus, mạng, máy in và phần mềm khác cũng có thể được chọn.
+Xóa chúng có thể khiến phần mềm hoặc thiết bị ngừng hoạt động. Hãy kiểm tra các driver đã chọn và sao lưu trước khi xóa.
+Driver quan trọng khi khởi động sẽ không được chọn trừ khi bạn bao gồm chúng trong menu "Tùy chọn".
+
+Tiếp tục chọn driver?</value>
+  </data>
+  <data name="Message_Close_During_Operation" xml:space="preserve">
+    <value>Một thao tác vẫn đang chạy. Đóng ngay bây giờ có thể khiến thao tác chưa hoàn tất. Vẫn đóng?</value>
+  </data>
+  <data name="Status_Review_Unused_Drivers" xml:space="preserve">
+    <value>Các driver đã chọn có thể vẫn cần thiết. Hãy kiểm tra và sao lưu các driver trước khi xóa.</value>
+  </data>
+  <data name="Menu_Options_WarnBeforeSelectingUnusedDrivers" xml:space="preserve">
+    <value>Cảnh báo trước khi chọn các driver không sử dụng</value>
+  </data>
+  <data name="Menu_Options_ShowDetailsPane" xml:space="preserve">
+    <value>Hiện ngăn chi tiết</value>
+  </data>
+  <data name="Details_Title" xml:space="preserve">
+    <value>Chi tiết</value>
+  </data>
+  <data name="Details_Empty" xml:space="preserve">
+    <value>Chọn một gói để xem chi tiết.</value>
+  </data>
+  <data name="Details_Folder" xml:space="preserve">
+    <value>Thư mục</value>
+  </data>
+  <data name="Details_Tag_Old_Version" xml:space="preserve">
+    <value>Phiên bản cũ</value>
+  </data>
+  <data name="Details_Tag_No_Device" xml:space="preserve">
+    <value>Không có thiết bị</value>
+  </data>
+  <data name="Details_Tag_Boot_Critical" xml:space="preserve">
+    <value>Quan trọng khi khởi động</value>
+  </data>
+  <data name="Details_Tag_Extension" xml:space="preserve">
+    <value>Phần mở rộng</value>
+  </data>
+  <data name="Details_Newer_Installed" xml:space="preserve">
+    <value>Đã cài đặt một phiên bản mới hơn, {0}.</value>
+  </data>
+  <data name="Details_Newer_In_Use" xml:space="preserve">
+    <value>Một phiên bản mới hơn, {0}, đang được {1} sử dụng.</value>
+  </data>
+  <data name="Details_In_Use" xml:space="preserve">
+    <value>Đang được {0} sử dụng.</value>
+  </data>
+  <data name="Details_Device_Not_Present" xml:space="preserve">
+    <value>Được cài đặt cho {0}, thiết bị này hiện không được kết nối.</value>
+  </data>
+  <data name="Details_No_Device" xml:space="preserve">
+    <value>Không có thiết bị nào sử dụng gói này. Gói có thể vẫn cần cho phần cứng bạn kết nối sau.</value>
+  </data>
+  <data name="Details_Boot_Critical" xml:space="preserve">
+    <value>Windows có thể cần driver này để khởi động.</value>
+  </data>
+  <data name="Column_DriverFiles" xml:space="preserve">
+    <value>Tệp trình điều khiển</value>
+  </data>
+  <data name="Filter_Filtering" xml:space="preserve">
+    <value>Lọc</value>
+  </data>
+  <data name="Filter_ClearAllFilters" xml:space="preserve">
+    <value>Xóa tất cả bộ lọc</value>
+  </data>
+  <data name="Filter_Apply" xml:space="preserve">
+    <value>Áp dụng</value>
+  </data>
+  <data name="Filter_SelectAll" xml:space="preserve">
+    <value>Chọn tất cả</value>
+  </data>
+  <data name="Details_Folder_Open_Hint" xml:space="preserve">
+    <value>Ctrl+nhấp để mở</value>
+  </data>
+  <data name="Menu_Options_Theme" xml:space="preserve">
+    <value>Chủ đề</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Sử dụng cài đặt Windows</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Sáng</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Tối</value>
+  </data>
+  <data name="Check_Show_Only_Selected_Drivers" xml:space="preserve">
+    <value>Show only selected drivers</value>
+  </data>
+  <data name="Status_Adding_Driver" xml:space="preserve">
+    <value>Adding {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped_Detail" xml:space="preserve">
+    <value>Skipped {0} (already in driver store).</value>
+  </data>
+  <data name="Status_Exporting_Driver" xml:space="preserve">
+    <value>Exporting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Check_Select_WinPE_Drivers" xml:space="preserve">
+    <value>Select WinPE drivers</value>
+  </data>
+  <data name="Message_Drivers_All_Skipped" xml:space="preserve">
+    <value>No packages added. Skipped {0} duplicate(s).</value>
+  </data>
+  <data name="Message_Drivers_Added_Installed_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) and installed to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Status_Deleting_Driver" xml:space="preserve">
+    <value>Deleting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped" xml:space="preserve">
+    <value>Package {0} was not added (already in driver store).</value>
+  </data>
+  <data name="Message_Drivers_Added_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Message_No_WinPE_Drivers_Found" xml:space="preserve">
+    <value>No WinPE-compatible drivers were found.</value>
+  </data>
+</root>

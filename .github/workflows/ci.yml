@@ -7,37 +7,52 @@ on:
     branches: [master]
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: windows-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Compute version
+      - name: Compute version and tag
         id: version
         shell: pwsh
+        env:
+          BUILD_EVENT: ${{ github.event_name }}
+          BUILD_REF: ${{ github.ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          # Stamp assemblies with the latest v* tag, or the next patch if HEAD is untagged.
-          # Tags are created by the release workflow, not by CI.
-          $existingTag = git tag --points-at HEAD | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' } | Select-Object -First 1
-          if ($existingTag) {
-            $version = $existingTag -replace '^v', ''
-          } else {
-            $latest = git describe --tags --match "v*" --abbrev=0
-            if ($latest -match '^v(\d+\.\d+)\.(\d+)$') {
-              $version = "$($Matches[1]).$([int]$Matches[2] + 1)"
-            } else { throw "No valid version tag found" }
+          $ErrorActionPreference = "Stop"
+          $parameters = @{}
+          if ($env:BUILD_EVENT -eq "pull_request") {
+            $parameters = @{ PullRequestNumber = $env:PR_NUMBER; HeadSha = $env:PR_SHA }
           }
-          if ("${{ github.event_name }}" -eq "pull_request") {
-            $sha = "${{ github.event.pull_request.head.sha }}".Substring(0, 8)
-            $fullVersion = "$version+$sha"
-          } else {
-            $fullVersion = $version
+          $buildVersion = & .\.github\scripts\Get-BuildVersion.ps1 @parameters
+          $version = $buildVersion.Version
+          $fullVersion = $buildVersion.FullVersion
+          if ($env:BUILD_EVENT -eq "push" -and $env:BUILD_REF -eq "refs/heads/master") {
+            $existingTag = git tag --list "v$version"
+            if ($LASTEXITCODE -ne 0) { throw "Failed to read version tag" }
+            if ($existingTag) {
+              $tagCommit = git rev-parse "refs/tags/v$version^{commit}"
+              if ($LASTEXITCODE -ne 0 -or $tagCommit -ne $env:GITHUB_SHA) {
+                throw "Tag v$version does not point to this commit"
+              }
+            } else {
+              git tag "v$version"
+              if ($LASTEXITCODE -ne 0) { throw "Failed to create tag v$version" }
+            }
+            git push origin "v$version"
+            if ($LASTEXITCODE -ne 0) { throw "Failed to push tag v$version" }
           }
           echo "version=$version" >> $env:GITHUB_OUTPUT
           echo "fullVersion=$fullVersion" >> $env:GITHUB_OUTPUT
@@ -56,10 +71,10 @@ jobs:
           Set-Content $file $content
 
       - name: Setup MSBuild
-        uses: microsoft/setup-msbuild@v2
+        uses: microsoft/setup-msbuild@v3
 
       - name: Setup NuGet
-        uses: nuget/setup-nuget@v2
+        uses: nuget/setup-nuget@v4
 
       - name: Restore NuGet packages
         run: nuget restore Rapr.sln
@@ -67,8 +82,15 @@ jobs:
       - name: Build
         run: msbuild Rapr.sln /p:Configuration=Release /p:Platform="Any CPU" /v:minimal
 
-      - name: Test
-        run: dotnet test RaprTests\RaprTests.csproj --configuration Release --no-restore --no-build --verbosity minimal
+      - name: Run tests
+        shell: pwsh
+        run: |
+          dotnet test RaprTests\RaprTests.csproj --configuration Release --no-build --no-restore --logger "trx;LogFileName=tests.trx" --results-directory TestResults
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          [xml]$results = Get-Content TestResults\tests.trx
+          if ([int]$results.TestRun.ResultSummary.Counters.executed -eq 0) {
+            throw "No tests were executed."
+          }
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7

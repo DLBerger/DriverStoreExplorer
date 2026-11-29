@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -118,10 +118,10 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Button_Add_Package" xml:space="preserve">
-    <value>Sürücü(leri) &amp;Ekle</value>
+    <value>Sürücüleri &amp;Ekle</value>
   </data>
   <data name="Button_Delete_Package" xml:space="preserve">
-    <value>Sürücü(leri) &amp;Sil</value>
+    <value>Sürücüleri &amp;Sil</value>
   </data>
   <data name="Button_OK" xml:space="preserve">
     <value>&amp;Tamam</value>
@@ -130,13 +130,16 @@
     <value>&amp;Yenile</value>
   </data>
   <data name="Button_Select_Old" xml:space="preserve">
-    <value>&amp;Eski Sürücü(leri)yü Seç</value>
+    <value>&amp;Eski Sürücüleri Seç</value>
+  </data>
+  <data name="Button_Select_Unused" xml:space="preserve">
+    <value>&amp;Kullanılmayan Sürücüleri Seç</value>
   </data>
   <data name="Check_Force_Delete" xml:space="preserve">
     <value>Silmeye &amp;Zorla</value>
   </data>
   <data name="Check_Install_Driver" xml:space="preserve">
-    <value>Sürücü Yü&amp;kle</value>
+    <value>Sürücüyü Yü&amp;kle</value>
   </data>
   <data name="Column_Date" xml:space="preserve">
     <value>Sürücü Tarihi</value>
@@ -182,6 +185,9 @@
   </data>
   <data name="Context_Select_Old" xml:space="preserve">
     <value>&amp;Eski Sürücüleri Seç</value>
+  </data>
+  <data name="Context_Select_Unused" xml:space="preserve">
+    <value>&amp;Kullanılmayan Sürücüleri Seç</value>
   </data>
   <data name="Message_Delete_Multiple_Packages" xml:space="preserve">
     <value>Sürücü deposundan {0} paket silinmek üzere.</value>
@@ -279,6 +285,12 @@ Lisans:
   <data name="Dialog_Export_Filters" xml:space="preserve">
     <value>CSV Dosyaları | *.csv</value>
   </data>
+  <data name="Status_Adding_Package" xml:space="preserve">
+    <value>Sürücü paketi ekleniyor...</value>
+  </data>
+  <data name="Status_Deleting_Packages" xml:space="preserve">
+    <value>Sürücü paket(ler)i siliniyor...</value>
+  </data>
   <data name="Message_Delete_Package" xml:space="preserve">
     <value>Sürücü deposundan {0} ({1}) kaldırıldı.</value>
     <comment>{0} - Placeholder for inf package file
@@ -332,7 +344,7 @@ Lisans:
   <data name="Context_Copy_Folder_Path" xml:space="preserve">
     <value>Klasör Yolunu K&amp;opyala</value>
   </data>
-    <data name="Context_Open_Device_Properties" xml:space="preserve">
+  <data name="Context_Open_Device_Properties" xml:space="preserve">
     <value>Aygıt Ö&amp;zelliklerini Aç</value>
   </data>
   <data name="DriverStore_LocalMachine" xml:space="preserve">
@@ -360,12 +372,24 @@ Lisans:
     <value>(Güncel)</value>
   </data>
   <data name="About_FoundNewVersion" xml:space="preserve">
-    <value>(Yeni Sürüm Bulundu v{0} - {1})</value>
+    <value>(Yeni Sürüm Bulundu: v{0} - {1})</value>
     <comment>{0} - Placeholder for version number
 {1} - Placeholder for About_Download</comment>
   </data>
   <data name="About_Download" xml:space="preserve">
     <value>İndir</value>
+  </data>
+  <data name="About_Update" xml:space="preserve">
+    <value>Güncelle</value>
+  </data>
+  <data name="Update_Downloading" xml:space="preserve">
+    <value>(v{0} indiriliyor... %{1})</value>
+    <comment>{0} - Placeholder for version number
+{1} - Placeholder for download percentage</comment>
+  </data>
+  <data name="Update_Failed" xml:space="preserve">
+    <value>(Güncelleme başarısız oldu: {0})</value>
+    <comment>{0} - Placeholder for error message</comment>
   </data>
   <data name="Message_Scanning_Driver_Store" xml:space="preserve">
     <value>Sürücü deposu taranıyor...</value>
@@ -408,7 +432,7 @@ Lisans:
     <comment>{0} - Placeholder for path to inf</comment>
   </data>
   <data name="Button_Export_Drivers" xml:space="preserve">
-    <value>Sürücü(leri)yü Dışa Ak&amp;tar</value>
+    <value>Sürücüleri Dışa Ak&amp;tar</value>
   </data>
   <data name="Context_Export_Driver" xml:space="preserve">
     <value>Sürücüyü &amp;Dışa Aktar</value>
@@ -428,7 +452,12 @@ Lisans:
   <data name="Message_Export_Drivers_Success" xml:space="preserve">
     <value>Sürücü paketlerini dışa aktarma başarılı oldu.</value>
   </data>
-  
+  <data name="Status_Exporting_All_Drivers" xml:space="preserve">
+    <value>Tüm sürücü paketleri dışa aktarılıyor...</value>
+  </data>
+  <data name="Status_Exporting_Drivers" xml:space="preserve">
+    <value>Sürücü paket(ler)i dışa aktarılıyor...</value>
+  </data>
   <data name="Button_Cancel" xml:space="preserve">
     <value>İ&amp;ptal</value>
   </data>
@@ -484,7 +513,7 @@ Lisans:
     <value>Seçilen Sürücü Listesini Dışa Ak&amp;tar</value>
   </data>
   <data name="Menu_Options_IncludeBootCritical" xml:space="preserve">
-    <value>Eski Sürücülerde Önyükleme Kritik Olanları Dahil Et</value>
+    <value>Eski ve Kullanılmayan Sürücülerde Önyükleme Kritik Olanları Dahil Et</value>
   </data>
   <data name="Dialog_Select_Offline_Store_Title" xml:space="preserve">
     <value>Windows klasörünü içeren dizini seçin (Windows klasörünün kendisini değil)</value>
@@ -500,15 +529,177 @@ Lütfen bir Windows kurulumunun veya kalıbının kök dizinini seçin (Windows 
   <data name="Message_No_Old_Drivers_Found" xml:space="preserve">
     <value>Seçilecek eski sürücüler bulunamadı.</value>
   </data>
-  <data name="About_Update" xml:space="preserve">
-    <value>Güncelleme</value>
+  <data name="Message_No_Unused_Drivers_Found" xml:space="preserve">
+    <value>Seçilecek kullanılmayan sürücü bulunamadı.</value>
   </data>
-  <data name="Update_Downloading" xml:space="preserve">
-    <value>(v{0} indiriliyor... %{1})</value>
-    <comment>{0} - Placeholder for version number
-{1} - Placeholder for download percentage</comment>
+  <data name="Message_Select_Unused_Drivers_Warning" xml:space="preserve">
+    <value>"Kullanılmayan Sürücüleri Seç", silinmesinin güvenli olduğu kanıtlanmış sürücüleri değil, ilişkili bir aygıtı olmayan sürücüleri seçer.
+Antivirüs, ağ, yazıcı ve diğer yazılımlar için gerekli sürücüler de seçilebilir.
+Bunları silmek yazılımların veya aygıtların çalışmasını bozabilir. Seçimi gözden geçirin ve silmeden önce sürücüleri yedekleyin.
+Önyükleme kritik sürücüler, "Seçenekler" menüsünden dahil etmediğiniz sürece seçilmez.
+
+Sürücü seçimine devam edilsin mi?</value>
   </data>
-  <data name="Update_Failed" xml:space="preserve">
-    <value>(Güncelleme başarısız oldu: {0})</value>
-    <comment>{0} - Placeholder for error message</comment>
-  </data></root>
+  <data name="Message_Close_During_Operation" xml:space="preserve">
+    <value>Bir işlem hâlâ devam ediyor. Şimdi kapatmak işlemin yarım kalmasına neden olabilir. Yine de kapatılsın mı?</value>
+  </data>
+  <data name="Status_Review_Unused_Drivers" xml:space="preserve">
+    <value>Seçilen sürücüler hâlâ gerekli olabilir. Silmeden önce sürücüleri gözden geçirin ve yedekleyin.</value>
+  </data>
+  <data name="Menu_Options_WarnBeforeSelectingUnusedDrivers" xml:space="preserve">
+    <value>Kullanılmayan Sürücüleri Seçmeden Önce Uyar</value>
+  </data>
+  <data name="Menu_Options_ShowDetailsPane" xml:space="preserve">
+    <value>Ayrıntılar Bölmesini Göster</value>
+  </data>
+  <data name="Details_Title" xml:space="preserve">
+    <value>Ayrıntılar</value>
+  </data>
+  <data name="Details_Empty" xml:space="preserve">
+    <value>Ayrıntılarını görmek için bir paket seçin.</value>
+  </data>
+  <data name="Details_Folder" xml:space="preserve">
+    <value>Klasör</value>
+  </data>
+  <data name="Details_Tag_Old_Version" xml:space="preserve">
+    <value>Eski sürüm</value>
+  </data>
+  <data name="Details_Tag_No_Device" xml:space="preserve">
+    <value>Aygıt yok</value>
+  </data>
+  <data name="Details_Tag_Boot_Critical" xml:space="preserve">
+    <value>Önyükleme kritik</value>
+  </data>
+  <data name="Details_Tag_Extension" xml:space="preserve">
+    <value>Uzantı</value>
+  </data>
+  <data name="Details_Newer_Installed" xml:space="preserve">
+    <value>Daha yeni bir sürüm ({0}) yüklü.</value>
+  </data>
+  <data name="Details_Newer_In_Use" xml:space="preserve">
+    <value>Daha yeni bir sürüm ({0}) {1} tarafından kullanılıyor.</value>
+  </data>
+  <data name="Details_In_Use" xml:space="preserve">
+    <value>{0} tarafından kullanılıyor.</value>
+  </data>
+  <data name="Details_Device_Not_Present" xml:space="preserve">
+    <value>{0} için yüklendi, ancak bu aygıt şu anda bağlı değil.</value>
+  </data>
+  <data name="Details_No_Device" xml:space="preserve">
+    <value>Bu paketi hiçbir aygıt kullanmıyor. Daha sonra bağlayacağınız donanım için yine de gerekebilir.</value>
+  </data>
+  <data name="Details_Boot_Critical" xml:space="preserve">
+    <value>Windows'un başlamak için bu sürücüye ihtiyacı olabilir.</value>
+  </data>
+  <data name="Column_DriverFiles" xml:space="preserve">
+    <value>Sürücü Dosyaları</value>
+  </data>
+  <data name="Filter_Filtering" xml:space="preserve">
+    <value>Filtreleme</value>
+  </data>
+  <data name="Filter_ClearAllFilters" xml:space="preserve">
+    <value>Tüm Filtreleri Temizle</value>
+  </data>
+  <data name="Filter_Apply" xml:space="preserve">
+    <value>Uygula</value>
+  </data>
+  <data name="Filter_SelectAll" xml:space="preserve">
+    <value>Tümünü Seç</value>
+  </data>
+  <data name="Details_Folder_Open_Hint" xml:space="preserve">
+    <value>Açmak için Ctrl+tıklama</value>
+  </data>
+  <data name="Menu_Options_Theme" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Windows ayarını kullan</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Açık</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Koyu</value>
+  </data>
+  <data name="Menu_File_Remove_Ghost_Devices" xml:space="preserve">
+    <value>&amp;Hayalet Aygıtları Kaldır...</value>
+  </data>
+  <data name="GhostDevices_Title" xml:space="preserve">
+    <value>Hayalet Aygıtları Kaldır</value>
+  </data>
+  <data name="GhostDevices_Description" xml:space="preserve">
+    <value>Bu aygıtlar yüklü ancak bağlı değil. Bir aygıtı kaldırmak aygıt kaydını siler; aygıt daha sonra bağlanırsa Windows onu yeniden yükler. Yazılım tarafından oluşturulan aygıtlar (ROOT, SWD, HTREE, ...) gizli olsalar bile bazıları gerekli olduğundan varsayılan olarak seçilmez.</value>
+  </data>
+  <data name="GhostDevices_Column_Name" xml:space="preserve">
+    <value>Aygıt</value>
+  </data>
+  <data name="GhostDevices_Column_Class" xml:space="preserve">
+    <value>Sınıf</value>
+  </data>
+  <data name="GhostDevices_Column_InstanceId" xml:space="preserve">
+    <value>Örnek Kimliği</value>
+  </data>
+  <data name="GhostDevices_Column_LastUsed" xml:space="preserve">
+    <value>Son Kullanım</value>
+  </data>
+  <data name="GhostDevices_HideRecent" xml:space="preserve">
+    <value>Son &amp;günlerde kullanılan aygıtları gizle (gün):</value>
+  </data>
+  <data name="GhostDevices_AllHidden" xml:space="preserve">
+    <value>Tüm hayalet aygıtlar yakın zamanda kullanıldı. Göstermek için yukarıdaki filtreyi kapatın.</value>
+  </data>
+  <data name="GhostDevices_Remove" xml:space="preserve">
+    <value>&amp;Kaldır</value>
+  </data>
+  <data name="Status_Scanning_Ghost_Devices" xml:space="preserve">
+    <value>Hayalet aygıtlar taranıyor...</value>
+  </data>
+  <data name="Status_Removing_Ghost_Devices" xml:space="preserve">
+    <value>Hayalet aygıtlar kaldırılıyor...</value>
+  </data>
+  <data name="Message_No_Ghost_Devices" xml:space="preserve">
+    <value>Hayalet aygıt bulunamadı.</value>
+  </data>
+  <data name="Message_Confirm_Remove_Ghost_Devices" xml:space="preserve">
+    <value>{0} hayalet aygıt kaldırılsın mı? Bu işlem geri alınamaz.</value>
+  </data>
+  <data name="Message_Remove_Ghost_Devices_Success" xml:space="preserve">
+    <value>{0} hayalet aygıt kaldırıldı.</value>
+  </data>
+  <data name="Message_Remove_Ghost_Devices_Error" xml:space="preserve">
+    <value>{0}/{1} hayalet aygıt kaldırılamadı:</value>
+  </data>
+  <data name="Check_Show_Only_Selected_Drivers" xml:space="preserve">
+    <value>Show only selected drivers</value>
+  </data>
+  <data name="Status_Adding_Driver" xml:space="preserve">
+    <value>Adding {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped_Detail" xml:space="preserve">
+    <value>Skipped {0} (already in driver store).</value>
+  </data>
+  <data name="Status_Exporting_Driver" xml:space="preserve">
+    <value>Exporting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Check_Select_WinPE_Drivers" xml:space="preserve">
+    <value>Select WinPE drivers</value>
+  </data>
+  <data name="Message_Drivers_All_Skipped" xml:space="preserve">
+    <value>No packages added. Skipped {0} duplicate(s).</value>
+  </data>
+  <data name="Message_Drivers_Added_Installed_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) and installed to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Status_Deleting_Driver" xml:space="preserve">
+    <value>Deleting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped" xml:space="preserve">
+    <value>Package {0} was not added (already in driver store).</value>
+  </data>
+  <data name="Message_Drivers_Added_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Message_No_WinPE_Drivers_Found" xml:space="preserve">
+    <value>No WinPE-compatible drivers were found.</value>
+  </data>
+</root>

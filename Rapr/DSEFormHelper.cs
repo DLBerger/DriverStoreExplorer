@@ -13,15 +13,12 @@ using System.Security.Principal;
 using System.Text;
 using System.Windows.Forms;
 
-using Microsoft.Win32;
 using Microsoft.Win32.SafeHandles;
 
 namespace Rapr
 {
     public static class DSEFormHelper
     {
-        private const string AppCompatRegistry = @"Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers";
-        private const string RunAsAdminRegistryValue = "RUNASADMIN";
         private static readonly Version Win8Version = new Version(6, 2);
         private static readonly Version Win10Version = new Version(10, 0);
         private static readonly Version Win11Version = new Version(10, 0, 22000);
@@ -62,22 +59,38 @@ namespace Rapr
 
                 StringBuilder finalPath = new StringBuilder(512);
                 int result = SafeNativeMethods.GetFinalPathNameByHandle(handle, finalPath, finalPath.Capacity, 0);
-                if (result < 0)
+                if (result > finalPath.Capacity)
+                {
+                    // The buffer was too small; result is the size needed.
+                    finalPath.Capacity = result;
+                    result = SafeNativeMethods.GetFinalPathNameByHandle(handle, finalPath, finalPath.Capacity, 0);
+                }
+
+                if (result == 0 || result > finalPath.Capacity)
                 {
                     throw new Win32Exception(Marshal.GetLastWin32Error());
                 }
 
-                // Remove the "\\?\" prefix
-                const string PathPrefix = @"\\?\";
-                string finalPathString = finalPath.ToString();
-
-                if (finalPath.Length > PathPrefix.Length && finalPathString.StartsWith(PathPrefix))
-                {
-                    finalPathString = finalPathString.Substring(PathPrefix.Length);
-                }
-
-                return finalPathString;
+                return RemoveExtendedPathPrefix(finalPath.ToString());
             }
+        }
+
+        internal static string RemoveExtendedPathPrefix(string path)
+        {
+            const string UncPrefix = @"\\?\UNC\";
+            const string PathPrefix = @"\\?\";
+
+            if (path.StartsWith(UncPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                return @"\\" + path.Substring(UncPrefix.Length);
+            }
+
+            if (path.StartsWith(PathPrefix, StringComparison.Ordinal))
+            {
+                return path.Substring(PathPrefix.Length);
+            }
+
+            return path;
         }
 
         public static bool IsRunAsAdmin { get; } = IsRunAsAdministrator();
@@ -154,53 +167,6 @@ namespace Rapr
 
             Application.Exit();
             return true;
-        }
-
-        public static bool RunAsAdmin
-        {
-            get
-            {
-                using (var key = Registry.CurrentUser.OpenSubKey(AppCompatRegistry))
-                {
-                    string valueStr = (string)key?.GetValue(Assembly.GetExecutingAssembly().Location);
-                    return !string.IsNullOrEmpty(valueStr)
-                        && valueStr.Split(' ').Any(s => s == RunAsAdminRegistryValue);
-                }
-            }
-
-            set
-            {
-                using (var key = Registry.CurrentUser.CreateSubKey(AppCompatRegistry, RegistryKeyPermissionCheck.ReadWriteSubTree))
-                {
-                    if (key != null)
-                    {
-                        List<string> values = new List<string> { "~" };
-                        string keyStr = Assembly.GetExecutingAssembly().Location;
-                        string valueStr = (string)key.GetValue(keyStr);
-
-                        if (!string.IsNullOrEmpty(valueStr))
-                        {
-                            values = valueStr.Split(' ').ToList();
-                        }
-
-                        values.Remove(RunAsAdminRegistryValue);
-
-                        if (value)
-                        {
-                            values.Add(RunAsAdminRegistryValue);
-                        }
-
-                        if (values.Count == 1 && values[0] == "~")
-                        {
-                            key.DeleteValue(keyStr);
-                        }
-                        else
-                        {
-                            key.SetValue(keyStr, string.Join(" ", values), RegistryValueKind.String);
-                        }
-                    }
-                }
-            }
         }
 
         /// <summary>
@@ -288,25 +254,31 @@ namespace Rapr
             }
 
             string currentFolder = Path.GetDirectoryName(assembly.Location);
+            string satelliteFileName = assembly.GetName().Name + ResourceSuffix;
 
             try
             {
-                DirectoryInfo dir = new DirectoryInfo(currentFolder);
-
-                foreach (var file in dir.EnumerateFiles($"{resourcePrefix}{ResourceSuffix}", SearchOption.AllDirectories))
+                // Satellite assemblies live in <app folder>\<culture>\Rapr.resources.dll, so only
+                // the direct subfolders need to be checked.
+                foreach (var cultureFolder in new DirectoryInfo(currentFolder).EnumerateDirectories())
                 {
-                    string folderName = file.Directory.Name;
+                    if (!File.Exists(Path.Combine(cultureFolder.FullName, satelliteFileName)))
+                    {
+                        continue;
+                    }
+
                     try
                     {
-                        supportedLanguage.Add(new CultureInfo(folderName));
+                        supportedLanguage.Add(new CultureInfo(cultureFolder.Name));
                     }
                     catch (CultureNotFoundException)
                     {
                     }
                 }
             }
-            catch (SecurityException)
+            catch (Exception ex) when (ex is SecurityException || ex is UnauthorizedAccessException || ex is IOException)
             {
+                Trace.TraceWarning($"Could not scan for satellite resource assemblies: {ex}");
             }
 
             return supportedLanguage;

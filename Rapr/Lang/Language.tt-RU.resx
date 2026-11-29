@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -241,7 +241,7 @@
     <value>Сайланган &amp;драйвер исемлеген экспорт итү</value>
   </data>
   <data name="Menu_Options_IncludeBootCritical" xml:space="preserve">
-    <value>Иске драйверларга ачылыш өчен критик драйверларны кертү</value>
+    <value>Иске һәм кулланылмый торган драйверларга ачылыш өчен критик драйверларны кертү</value>
   </data>
   <data name="Date_Format" xml:space="preserve">
     <value>{0:d}</value>
@@ -278,6 +278,12 @@
   </data>
   <data name="Dialog_Export_Filters" xml:space="preserve">
     <value>CSV файллары | *.csv</value>
+  </data>
+  <data name="Status_Adding_Package" xml:space="preserve">
+    <value>Драйвер пакетын өстәү...</value>
+  </data>
+  <data name="Status_Deleting_Packages" xml:space="preserve">
+    <value>Драйвер пакет(лар)ын бетерү...</value>
   </data>
   <data name="Message_Delete_Package" xml:space="preserve">
     <value>{0} ({1}) драйверны саклау урыныннан бетерелде.</value>
@@ -406,7 +412,9 @@
   <data name="Message_Export_All_Drivers_Success" xml:space="preserve">
     <value>Барлык драйвер пакетлары экспортланды.</value>
   </data>
-  
+  <data name="Status_Exporting_All_Drivers" xml:space="preserve">
+    <value>Барлык драйвер пакетларны экспортлау...</value>
+  </data>
   <data name="Button_Cancel" xml:space="preserve">
     <value>Баш тарту (&amp;C)</value>
   </data>
@@ -452,6 +460,9 @@
   </data>
   <data name="Message_Export_Drivers_Success" xml:space="preserve">
     <value>Драйвер пакетларын экспортлау уңышлы.</value>
+  </data>
+  <data name="Status_Exporting_Drivers" xml:space="preserve">
+    <value>Драйвер пакет(лар)ын экспортлау...</value>
   </data>
   <data name="Menu_Options" xml:space="preserve">
     <value>Көйләүләр (&amp;O)</value>
@@ -511,4 +522,136 @@
   <data name="Update_Failed" xml:space="preserve">
     <value>(Яңарту хатасы: {0})</value>
     <comment>{0} - Placeholder for error message</comment>
-  </data></root>
+  </data>
+  <data name="Button_Select_Unused" xml:space="preserve">
+    <value>Кулланылмый торган драйвер(лар)ны сайлау (&amp;U)</value>
+  </data>
+  <data name="Context_Select_Unused" xml:space="preserve">
+    <value>Кулланылмый торган драйверларны сайлау (&amp;U)</value>
+  </data>
+  <data name="Message_No_Unused_Drivers_Found" xml:space="preserve">
+    <value>Булган җайланмасы булмаган драйверлар табылмады.</value>
+  </data>
+  <data name="Message_Select_Unused_Drivers_Warning" xml:space="preserve">
+    <value>«Кулланылмый торган драйвер(лар)ны сайлау» бәйләнгән җайланмасы булмаган драйверларны сайлый, ә бетерү куркынычсызлыгы расланган драйверларны түгел.
+Антивирус, челтәр, принтер һәм башка программалар өчен кирәкле драйверлар да сайланырга мөмкин.
+Аларны бетерү программаларның яки җайланмаларның эшен бозарга мөмкин. Сайланган драйверларны тикшерегез һәм бетерер алдыннан аларның резерв күчермәсен ясагыз.
+Ачылыш өчен критик драйверлар, сез аларны «Көйләүләр» менюсында кертмәсәгез, сайланмый.
+
+Драйверларны сайлауны дәвам итәргәме?</value>
+  </data>
+  <data name="Message_Close_During_Operation" xml:space="preserve">
+    <value>Операция әле бара. Хәзер ябсагыз, ул тәмамланмыйча калырга мөмкин. Барыбер ябаргамы?</value>
+  </data>
+  <data name="Status_Review_Unused_Drivers" xml:space="preserve">
+    <value>Сайланган драйверлар һаман кирәк булырга мөмкин. Бетерер алдыннан аларны тикшерегез һәм резерв күчермәсен ясагыз.</value>
+  </data>
+  <data name="Menu_Options_WarnBeforeSelectingUnusedDrivers" xml:space="preserve">
+    <value>Кулланылмый торган драйверларны сайлау алдыннан кисәтү</value>
+  </data>
+  <data name="Menu_Options_ShowDetailsPane" xml:space="preserve">
+    <value>Тулырак мәгълүмат панелен күрсәтү</value>
+  </data>
+  <data name="Details_Title" xml:space="preserve">
+    <value>Тулырак мәгълүмат</value>
+  </data>
+  <data name="Details_Empty" xml:space="preserve">
+    <value>Тулырак мәгълүматны күрү өчен пакетны сайлагыз.</value>
+  </data>
+  <data name="Details_Folder" xml:space="preserve">
+    <value>Папка</value>
+  </data>
+  <data name="Details_Tag_Old_Version" xml:space="preserve">
+    <value>Искерәк версия</value>
+  </data>
+  <data name="Details_Tag_No_Device" xml:space="preserve">
+    <value>Җайланма юк</value>
+  </data>
+  <data name="Details_Tag_Boot_Critical" xml:space="preserve">
+    <value>Кабызу өчен мөһим</value>
+  </data>
+  <data name="Details_Tag_Extension" xml:space="preserve">
+    <value>Киңәйтү</value>
+  </data>
+  <data name="Details_Newer_Installed" xml:space="preserve">
+    <value>Яңарак версия, {0}, урнаштырылган.</value>
+  </data>
+  <data name="Details_Newer_In_Use" xml:space="preserve">
+    <value>Яңарак версия, {0}, {1} тарафыннан кулланыла.</value>
+  </data>
+  <data name="Details_In_Use" xml:space="preserve">
+    <value>{0} тарафыннан кулланыла.</value>
+  </data>
+  <data name="Details_Device_Not_Present" xml:space="preserve">
+    <value>{0} өчен урнаштырылган, ләкин ул хәзер тоташтырылмаган.</value>
+  </data>
+  <data name="Details_No_Device" xml:space="preserve">
+    <value>Бу пакетны бер җайланма да кулланмый. Ул соңрак тоташтырачак җиһаз өчен кирәк булырга мөмкин.</value>
+  </data>
+  <data name="Details_Boot_Critical" xml:space="preserve">
+    <value>Windows кабызу өчен бу драйверга мохтаҗ булырга мөмкин.</value>
+  </data>
+  <data name="Column_DriverFiles" xml:space="preserve">
+    <value>Драйвер файллары</value>
+  </data>
+  <data name="Filter_Filtering" xml:space="preserve">
+    <value>Фильтрлау</value>
+  </data>
+  <data name="Filter_ClearAllFilters" xml:space="preserve">
+    <value>Барлык фильтрларны чистарту</value>
+  </data>
+  <data name="Filter_Apply" xml:space="preserve">
+    <value>Куллану</value>
+  </data>
+  <data name="Filter_SelectAll" xml:space="preserve">
+    <value>Барлыкны сайлау</value>
+  </data>
+  <data name="Details_Folder_Open_Hint" xml:space="preserve">
+    <value>Ачу өчен Ctrl+чиртү</value>
+  </data>
+  <data name="Menu_Options_Theme" xml:space="preserve">
+    <value>Тема</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Windows көйләвен куллану</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Ачык</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Караңгы</value>
+  </data>
+  <data name="Check_Show_Only_Selected_Drivers" xml:space="preserve">
+    <value>Show only selected drivers</value>
+  </data>
+  <data name="Status_Adding_Driver" xml:space="preserve">
+    <value>Adding {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped_Detail" xml:space="preserve">
+    <value>Skipped {0} (already in driver store).</value>
+  </data>
+  <data name="Status_Exporting_Driver" xml:space="preserve">
+    <value>Exporting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Check_Select_WinPE_Drivers" xml:space="preserve">
+    <value>Select WinPE drivers</value>
+  </data>
+  <data name="Message_Drivers_All_Skipped" xml:space="preserve">
+    <value>No packages added. Skipped {0} duplicate(s).</value>
+  </data>
+  <data name="Message_Drivers_Added_Installed_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) and installed to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Status_Deleting_Driver" xml:space="preserve">
+    <value>Deleting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped" xml:space="preserve">
+    <value>Package {0} was not added (already in driver store).</value>
+  </data>
+  <data name="Message_Drivers_Added_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Message_No_WinPE_Drivers_Found" xml:space="preserve">
+    <value>No WinPE-compatible drivers were found.</value>
+  </data>
+</root>

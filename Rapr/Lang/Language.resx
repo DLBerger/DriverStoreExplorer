@@ -132,17 +132,14 @@
   <data name="Button_Select_Old" xml:space="preserve">
     <value>&amp;Select Old Driver(s)</value>
   </data>
+  <data name="Button_Select_Unused" xml:space="preserve">
+    <value>Select &amp;Unused Driver(s)</value>
+  </data>
   <data name="Check_Force_Delete" xml:space="preserve">
     <value>Force Deletio&amp;n</value>
   </data>
   <data name="Check_Install_Driver" xml:space="preserve">
     <value>&amp;Install Driver</value>
-  </data>
-  <data name="Check_Select_WinPE_Drivers" xml:space="preserve">
-    <value>Select WinPE drivers</value>
-  </data>
-  <data name="Check_Show_Only_Selected_Drivers" xml:space="preserve">
-    <value>Show only selected drivers</value>
   </data>
   <data name="Column_Date" xml:space="preserve">
     <value>Driver Date</value>
@@ -188,6 +185,9 @@
   </data>
   <data name="Context_Select_Old" xml:space="preserve">
     <value>Select &amp;Old Drivers</value>
+  </data>
+  <data name="Context_Select_Unused" xml:space="preserve">
+    <value>Select &amp;Unused Drivers</value>
   </data>
   <data name="Message_Delete_Multiple_Packages" xml:space="preserve">
     <value>About to delete {0} packages from driver store.</value>
@@ -285,13 +285,11 @@ License:
   <data name="Dialog_Export_Filters" xml:space="preserve">
     <value>CSV Files | *.csv</value>
   </data>
-  <data name="Status_Adding_Driver" xml:space="preserve">
-    <value>Adding {0} of {1}: {2}...</value>
-    <comment>{0} - Current package number, {1} - Total packages, {2} - Driver package name</comment>
+  <data name="Status_Adding_Package" xml:space="preserve">
+    <value>Adding driver package...</value>
   </data>
-  <data name="Status_Deleting_Driver" xml:space="preserve">
-    <value>Deleting {0} of {1}: {2}...</value>
-    <comment>{0} - Current package number, {1} - Total packages, {2} - Driver package name</comment>
+  <data name="Status_Deleting_Packages" xml:space="preserve">
+    <value>Deleting driver package(s)...</value>
   </data>
   <data name="Message_Delete_Package" xml:space="preserve">
     <value>Removed {0} ({1}) from driver store.</value>
@@ -454,9 +452,11 @@ License:
   <data name="Message_Export_Drivers_Success" xml:space="preserve">
     <value>Export driver packages succeeded.</value>
   </data>
-  <data name="Status_Exporting_Driver" xml:space="preserve">
-    <value>Exporting {0} of {1}: {2}...</value>
-    <comment>{0} - Current package number, {1} - Total packages, {2} - Driver package name</comment>
+  <data name="Status_Exporting_All_Drivers" xml:space="preserve">
+    <value>Exporting all driver packages...</value>
+  </data>
+  <data name="Status_Exporting_Drivers" xml:space="preserve">
+    <value>Exporting driver package(s)...</value>
   </data>
   <data name="Button_Cancel" xml:space="preserve">
     <value>&amp;Cancel</value>
@@ -509,31 +509,11 @@ License:
   <data name="Message_Drivers_Added_Installed_Error" xml:space="preserve">
     <value>Error adding some packages and install to driver store.</value>
   </data>
-  <data name="Message_Driver_Skipped" xml:space="preserve">
-    <value>Package {0} was not added (already in driver store).</value>
-    <comment>{0} - Placeholder for path to inf</comment>
-  </data>
-  <data name="Message_Drivers_Added_With_Skipped" xml:space="preserve">
-    <value>Added {0} package(s) to driver store. Skipped {1} duplicate(s).</value>
-    <comment>{0} - Number added, {1} - Number skipped</comment>
-  </data>
-  <data name="Message_Drivers_Added_Installed_With_Skipped" xml:space="preserve">
-    <value>Added {0} package(s) and installed to driver store. Skipped {1} duplicate(s).</value>
-    <comment>{0} - Number added, {1} - Number skipped</comment>
-  </data>
-  <data name="Message_Drivers_All_Skipped" xml:space="preserve">
-    <value>No packages added. Skipped {0} duplicate(s).</value>
-    <comment>{0} - Number skipped</comment>
-  </data>
-  <data name="Message_Driver_Skipped_Detail" xml:space="preserve">
-    <value>Skipped {0} (already in driver store).</value>
-    <comment>{0} - Placeholder for relative path to inf</comment>
-  </data>
   <data name="Menu_File_Export_Selected_Driver_List" xml:space="preserve">
     <value>Export &amp;Selected Driver List</value>
   </data>
   <data name="Menu_Options_IncludeBootCritical" xml:space="preserve">
-    <value>Include Boot Critical in Old Drivers</value>
+    <value>Include Boot Critical in Old and Unused Drivers</value>
   </data>
   <data name="Dialog_Select_Offline_Store_Title" xml:space="preserve">
     <value>Select the directory containing the Windows folder (not the Windows folder itself)</value>
@@ -548,6 +528,176 @@ Please select the root directory of a Windows installation or image (the directo
   </data>
   <data name="Message_No_Old_Drivers_Found" xml:space="preserve">
     <value>No old drivers found to select.</value>
+  </data>
+  <data name="Message_No_Unused_Drivers_Found" xml:space="preserve">
+    <value>No drivers without an existing device were found.</value>
+  </data>
+  <data name="Message_Select_Unused_Drivers_Warning" xml:space="preserve">
+    <value>"Select Unused Driver(s)" selects drivers without an associated device, not drivers proven safe to delete.
+Essential antivirus, network, printer, and other software drivers may also be selected.
+Deleting them can break software or devices. Review the selection and back up drivers before deletion.
+Boot critical drivers are not selected unless you include them in the Options menu.
+
+Continue selecting drivers?</value>
+  </data>
+  <data name="Message_Close_During_Operation" xml:space="preserve">
+    <value>An operation is still running. Closing now can leave it unfinished. Close anyway?</value>
+  </data>
+  <data name="Status_Review_Unused_Drivers" xml:space="preserve">
+    <value>Selected drivers may still be required. Review and back up drivers before deleting.</value>
+  </data>
+  <data name="Menu_Options_WarnBeforeSelectingUnusedDrivers" xml:space="preserve">
+    <value>Warn Before Selecting Unused Drivers</value>
+  </data>
+  <data name="Menu_Options_ShowDetailsPane" xml:space="preserve">
+    <value>Show Details Pane</value>
+  </data>
+  <data name="Details_Title" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Details_Empty" xml:space="preserve">
+    <value>Select a package to see its details.</value>
+  </data>
+  <data name="Details_Folder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="Details_Folder_Open_Hint" xml:space="preserve">
+    <value>Ctrl+click to open</value>
+  </data>
+  <data name="Details_Tag_Old_Version" xml:space="preserve">
+    <value>Old version</value>
+  </data>
+  <data name="Details_Tag_No_Device" xml:space="preserve">
+    <value>No device</value>
+  </data>
+  <data name="Details_Tag_Boot_Critical" xml:space="preserve">
+    <value>Boot critical</value>
+  </data>
+  <data name="Details_Tag_Extension" xml:space="preserve">
+    <value>Extension</value>
+  </data>
+  <data name="Details_Newer_Installed" xml:space="preserve">
+    <value>A newer version, {0}, is installed.</value>
+  </data>
+  <data name="Details_Newer_In_Use" xml:space="preserve">
+    <value>A newer version, {0}, is in use by {1}.</value>
+  </data>
+  <data name="Details_In_Use" xml:space="preserve">
+    <value>In use by {0}.</value>
+  </data>
+  <data name="Details_Device_Not_Present" xml:space="preserve">
+    <value>Installed for {0}, which is not connected right now.</value>
+  </data>
+  <data name="Details_No_Device" xml:space="preserve">
+    <value>No device uses this package. It may still be needed for hardware that you connect later.</value>
+  </data>
+  <data name="Details_Boot_Critical" xml:space="preserve">
+    <value>Windows may need this driver to start.</value>
+  </data>
+  <data name="Column_DriverFiles" xml:space="preserve">
+    <value>Driver Files</value>
+  </data>
+  <data name="Filter_Filtering" xml:space="preserve">
+    <value>Filtering</value>
+  </data>
+  <data name="Filter_ClearAllFilters" xml:space="preserve">
+    <value>Clear All Filters</value>
+  </data>
+  <data name="Filter_Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Filter_SelectAll" xml:space="preserve">
+    <value>Select All</value>
+  </data>
+  <data name="Menu_Options_Theme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Use Windows setting</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Menu_File_Remove_Ghost_Devices" xml:space="preserve">
+    <value>Remove &amp;Ghost Devices...</value>
+  </data>
+  <data name="GhostDevices_Title" xml:space="preserve">
+    <value>Remove Ghost Devices</value>
+  </data>
+  <data name="GhostDevices_Description" xml:space="preserve">
+    <value>These devices are installed but not connected. Removing one deletes its device entry; Windows installs it again if the device is connected later. Software-created devices (ROOT, SWD, HTREE, ...) are not selected by default because some of them are needed even while hidden.</value>
+  </data>
+  <data name="GhostDevices_Column_Name" xml:space="preserve">
+    <value>Device</value>
+  </data>
+  <data name="GhostDevices_Column_Class" xml:space="preserve">
+    <value>Class</value>
+  </data>
+  <data name="GhostDevices_Column_InstanceId" xml:space="preserve">
+    <value>Instance ID</value>
+  </data>
+  <data name="GhostDevices_Column_LastUsed" xml:space="preserve">
+    <value>Last Used</value>
+  </data>
+  <data name="GhostDevices_HideRecent" xml:space="preserve">
+    <value>&amp;Hide devices used in the last (days):</value>
+  </data>
+  <data name="GhostDevices_AllHidden" xml:space="preserve">
+    <value>All ghost devices were used recently. Turn off the filter above to show them.</value>
+  </data>
+  <data name="GhostDevices_Remove" xml:space="preserve">
+    <value>&amp;Remove</value>
+  </data>
+  <data name="Status_Scanning_Ghost_Devices" xml:space="preserve">
+    <value>Scanning for ghost devices...</value>
+  </data>
+  <data name="Status_Removing_Ghost_Devices" xml:space="preserve">
+    <value>Removing ghost devices...</value>
+  </data>
+  <data name="Message_No_Ghost_Devices" xml:space="preserve">
+    <value>No ghost devices found.</value>
+  </data>
+  <data name="Message_Confirm_Remove_Ghost_Devices" xml:space="preserve">
+    <value>Remove {0} ghost device(s)? This cannot be undone.</value>
+  </data>
+  <data name="Message_Remove_Ghost_Devices_Success" xml:space="preserve">
+    <value>{0} ghost device(s) removed.</value>
+  </data>
+  <data name="Message_Remove_Ghost_Devices_Error" xml:space="preserve">
+    <value>{0} of {1} ghost device(s) could not be removed:</value>
+  </data>
+  <data name="Check_Show_Only_Selected_Drivers" xml:space="preserve">
+    <value>Show only selected drivers</value>
+  </data>
+  <data name="Status_Adding_Driver" xml:space="preserve">
+    <value>Adding {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped_Detail" xml:space="preserve">
+    <value>Skipped {0} (already in driver store).</value>
+  </data>
+  <data name="Status_Exporting_Driver" xml:space="preserve">
+    <value>Exporting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Check_Select_WinPE_Drivers" xml:space="preserve">
+    <value>Select WinPE drivers</value>
+  </data>
+  <data name="Message_Drivers_All_Skipped" xml:space="preserve">
+    <value>No packages added. Skipped {0} duplicate(s).</value>
+  </data>
+  <data name="Message_Drivers_Added_Installed_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) and installed to driver store. Skipped {1} duplicate(s).</value>
+  </data>
+  <data name="Status_Deleting_Driver" xml:space="preserve">
+    <value>Deleting {0} of {1}: {2}...</value>
+  </data>
+  <data name="Message_Driver_Skipped" xml:space="preserve">
+    <value>Package {0} was not added (already in driver store).</value>
+  </data>
+  <data name="Message_Drivers_Added_With_Skipped" xml:space="preserve">
+    <value>Added {0} package(s) to driver store. Skipped {1} duplicate(s).</value>
   </data>
   <data name="Message_No_WinPE_Drivers_Found" xml:space="preserve">
     <value>No WinPE-compatible drivers were found.</value>
