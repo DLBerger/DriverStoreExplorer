@@ -1212,5 +1212,40 @@ oem47.inf
             Assert.AreEqual(DSEFormHelper.IsWin11OrNewer, pnpUtil.SupportExportDriver);
             Assert.AreEqual(DSEFormHelper.IsWin11OrNewer, pnpUtil.SupportExportAllDrivers);
         }
+
+        [TestMethod]
+        public void GetUniqueExportFolderPathCreatesUniqueSubfolders()
+        {
+            var getUniquePath = (Func<DriverStoreEntry, string, string>)typeof(PnpUtil)
+                .GetMethod("GetUniqueExportFolderPath", BindingFlags.Static | BindingFlags.NonPublic)
+                .CreateDelegate(typeof(Func<DriverStoreEntry, string, string>));
+
+            string tempRoot = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "RaprPnpExport_" + Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(tempRoot);
+            try
+            {
+                var entry = new DriverStoreEntry
+                {
+                    DriverClass = "Net",
+                    DriverPkgProvider = "Contoso",
+                    DriverVersion = new Version(1, 0, 0, 0),
+                    DriverInfName = "net.inf",
+                };
+
+                string firstPath = getUniquePath(entry, tempRoot);
+                Assert.AreEqual(System.IO.Path.Combine(tempRoot, entry.GetDriversBackupFolderName()), firstPath);
+
+                System.IO.Directory.CreateDirectory(firstPath);
+                string secondPath = getUniquePath(entry, tempRoot);
+                Assert.AreEqual(firstPath + "_1", secondPath);
+            }
+            finally
+            {
+                if (System.IO.Directory.Exists(tempRoot))
+                {
+                    System.IO.Directory.Delete(tempRoot, recursive: true);
+                }
+            }
+        }
     }
 }
