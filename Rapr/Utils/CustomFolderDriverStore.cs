@@ -288,18 +288,109 @@ namespace Rapr.Utils
                     return false;
                 }
 
-                string targetFolderPath = DriverStoreEntry.GetUniqueExportFolderPath(driverStoreEntry, destinationPath);
-                Directory.CreateDirectory(targetFolderPath);
+                string baseFolderName = driverStoreEntry.GetDriversBackupFolderName(Properties.Settings.Default.OnlyExportBareDriver);
+                string candidatePath = Path.Combine(destinationPath, baseFolderName);
 
-                this.CopyDirectory(sourceFolderPath, targetFolderPath, overwrite: true);
+                for (int suffix = 1; Directory.Exists(candidatePath); suffix++)
+                {
+                    if (AreDirectoriesIdentical(sourceFolderPath, candidatePath))
+                    {
+                        Trace.TraceInformation($"Skipping duplicate driver export; identical files already exist at: {candidatePath}");
+                        return true;
+                    }
 
-                Trace.TraceInformation($"Exported driver to: {targetFolderPath}");
+                    candidatePath = Path.Combine(destinationPath, $"{baseFolderName}_{suffix}");
+                }
+
+                Directory.CreateDirectory(candidatePath);
+                this.CopyDirectory(sourceFolderPath, candidatePath, overwrite: true);
+
+                Trace.TraceInformation($"Exported driver to: {candidatePath}");
                 return true;
             }
             catch (Exception ex)
             {
                 Trace.TraceError($"Failed to export driver: {ex.Message}");
                 return false;
+            }
+        }
+
+        private static bool AreDirectoriesIdentical(string sourceDir, string targetDir)
+        {
+            var sourceFiles = GetRelativeFileMap(sourceDir);
+            var targetFiles = GetRelativeFileMap(targetDir);
+
+            if (sourceFiles.Count != targetFiles.Count)
+            {
+                return false;
+            }
+
+            foreach (var kvp in sourceFiles)
+            {
+                if (!targetFiles.TryGetValue(kvp.Key, out FileInfo targetInfo))
+                {
+                    return false;
+                }
+
+                if (kvp.Value.Length != targetInfo.Length)
+                {
+                    return false;
+                }
+
+                if (!AreFilesByteEqual(kvp.Value.FullName, targetInfo.FullName))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static Dictionary<string, FileInfo> GetRelativeFileMap(string rootDir)
+        {
+            string normalizedRoot = Path.GetFullPath(rootDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            var map = new Dictionary<string, FileInfo>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (string filePath in Directory.EnumerateFiles(normalizedRoot, "*", SearchOption.AllDirectories))
+            {
+                string relativePath = filePath.Substring(normalizedRoot.Length).TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                map[relativePath] = new FileInfo(filePath);
+            }
+
+            return map;
+        }
+
+        private static bool AreFilesByteEqual(string pathA, string pathB)
+        {
+            const int bufferSize = 65536;
+            byte[] bufferA = new byte[bufferSize];
+            byte[] bufferB = new byte[bufferSize];
+
+            using (var streamA = new FileStream(pathA, FileMode.Open, FileAccess.Read, FileShare.Read))
+            using (var streamB = new FileStream(pathB, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                while (true)
+                {
+                    int readA = streamA.Read(bufferA, 0, bufferSize);
+                    int readB = streamB.Read(bufferB, 0, bufferSize);
+                    if (readA != readB)
+                    {
+                        return false;
+                    }
+
+                    if (readA == 0)
+                    {
+                        return true;
+                    }
+
+                    for (int i = 0; i < readA; i++)
+                    {
+                        if (bufferA[i] != bufferB[i])
+                        {
+                            return false;
+                        }
+                    }
+                }
             }
         }
 

@@ -219,7 +219,13 @@ namespace Rapr
 
         private void UpdateDriverStore(IDriverStore driverStore, bool persistSelection = true)
         {
+            bool storeChanged = !ReferenceEquals(this.driverStore, driverStore);
             this.driverStore = driverStore;
+            if (storeChanged)
+            {
+                this.ClearDriverListFilter();
+            }
+
             if (persistSelection)
             {
                 DriverStoreFactory.SaveDriverStoreSelection(driverStore);
@@ -2519,6 +2525,32 @@ namespace Rapr
         private void UpdateSearchFilter()
         {
             this.ApplyDriverListFilter();
+        }
+
+        private void ClearDriverListFilter()
+        {
+            if (this.cbShowOnlySelectedDrivers != null)
+            {
+                this.cbShowOnlySelectedDrivers.Checked = false;
+            }
+
+            if (this.cbSelectWinPEDrivers != null)
+            {
+                this.cbSelectWinPEDrivers.Checked = false;
+            }
+
+            if (this.textBoxSearch != null)
+            {
+                this.textBoxSearch.Text = string.Empty;
+            }
+
+            this.searchDebounceTimer?.Stop();
+
+            if (this.lstDriverStoreEntries != null)
+            {
+                this.lstDriverStoreEntries.ModelFilter = null;
+                this.lstDriverStoreEntries.DefaultRenderer = null;
+            }
         }
 
         private void ApplyDriverListFilter()

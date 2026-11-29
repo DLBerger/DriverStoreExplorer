@@ -362,5 +362,67 @@ ProviderName=""{provider}""
                 }
             }
         }
+
+        [TestMethod]
+        public void ExportDriver_SkipsDuplicate_WhenIdenticalFilesAlreadyExist()
+        {
+            this.CreateDriverPackageSubfolder("DupSource", "dup.inf", CreateInfContent());
+            string exportDest = Path.Combine(Path.GetTempPath(), "RaprDupSkip_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                var store = new CustomFolderDriverStore(this.testRoot);
+                var packages = store.EnumeratePackages();
+                Assert.AreEqual(1, packages.Count);
+
+                string expectedFolder = DriverStoreEntry.GetUniqueExportFolderPath(packages[0], exportDest);
+                Assert.IsTrue(store.ExportDriver(packages[0], exportDest));
+                Assert.IsTrue(store.ExportDriver(packages[0], exportDest));
+
+                Assert.IsTrue(Directory.Exists(expectedFolder));
+                Assert.IsFalse(Directory.Exists(expectedFolder + "_1"));
+            }
+            finally
+            {
+                if (Directory.Exists(exportDest))
+                {
+                    Directory.Delete(exportDest, recursive: true);
+                }
+            }
+        }
+
+        [TestMethod]
+        public void ExportDriver_CreatesUniqueFolder_WhenFilesDiffer()
+        {
+            string infPath = this.CreateDriverPackageSubfolder("DiffSource", "diff.inf", CreateInfContent());
+            string extraFile = Path.Combine(Path.GetDirectoryName(infPath), "payload.sys");
+            File.WriteAllText(extraFile, "v1");
+
+            string exportDest = Path.Combine(Path.GetTempPath(), "RaprDupDiff_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                var store = new CustomFolderDriverStore(this.testRoot);
+                var packages = store.EnumeratePackages();
+                Assert.AreEqual(1, packages.Count);
+
+                string firstFolder = DriverStoreEntry.GetUniqueExportFolderPath(packages[0], exportDest);
+                Assert.IsTrue(store.ExportDriver(packages[0], exportDest));
+                Assert.IsTrue(Directory.Exists(firstFolder));
+
+                // Modify payload file so exported directory differs from source
+                File.WriteAllText(extraFile, "v2-modified");
+                Assert.IsTrue(store.ExportDriver(packages[0], exportDest));
+
+                Assert.IsTrue(Directory.Exists(firstFolder + "_1"));
+                Assert.AreEqual("v1", File.ReadAllText(Path.Combine(firstFolder, "payload.sys")));
+                Assert.AreEqual("v2-modified", File.ReadAllText(Path.Combine(firstFolder + "_1", "payload.sys")));
+            }
+            finally
+            {
+                if (Directory.Exists(exportDest))
+                {
+                    Directory.Delete(exportDest, recursive: true);
+                }
+            }
+        }
     }
 }

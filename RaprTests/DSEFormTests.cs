@@ -1499,6 +1499,35 @@ namespace Rapr.Tests
             });
         }
 
+        [TestMethod]
+        public void ClearDriverListFilter_ClearsSearchAndCheckboxesAndModelFilter()
+        {
+            WithSelectionForm((form, list) =>
+            {
+                using (var cbWinPE = new CheckBox { Checked = true })
+                using (var cbSelectedOnly = new CheckBox { Checked = true })
+                using (var tbSearch = new EnhancedSearchTextBox())
+                {
+                    SetField(form, "cbSelectWinPEDrivers", cbWinPE);
+                    SetField(form, "cbShowOnlySelectedDrivers", cbSelectedOnly);
+                    SetField(form, "textBoxSearch", tbSearch);
+
+                    tbSearch.Text = "intel";
+                    var entry = CreateDriver("intel.inf", 1);
+                    list.SetObjects(new[] { entry });
+                    Invoke(form, "ApplyDriverListFilter");
+                    Assert.IsNotNull(list.ModelFilter);
+
+                    Invoke(form, "ClearDriverListFilter");
+
+                    Assert.IsFalse(cbWinPE.Checked);
+                    Assert.IsFalse(cbSelectedOnly.Checked);
+                    Assert.AreEqual(string.Empty, tbSearch.Text);
+                    Assert.IsNull(list.ModelFilter);
+                }
+            });
+        }
+
         private static DriverStoreEntry CreateDriver(string infName, int version)
         {
             return new DriverStoreEntry
