@@ -606,6 +606,47 @@ namespace JR.Utils.GUI.Forms
                 flexibleMessageBoxForm.Size = new Size(
                     Math.Max(minWidth, measuredTextWidth + marginWidth),
                     Math.Max(minHeight, textHeight + marginHeight));
+
+                LayoutVisibleButtons(flexibleMessageBoxForm);
+            }
+
+            private static void LayoutVisibleButtons(FlexibleMessageBoxForm form)
+            {
+                var visibleButtons = new System.Collections.Generic.List<Button>();
+                if (form.button1.Visible) visibleButtons.Add(form.button1);
+                if (form.button2.Visible) visibleButtons.Add(form.button2);
+                if (form.button3.Visible) visibleButtons.Add(form.button3);
+                if (visibleButtons.Count == 0)
+                {
+                    return;
+                }
+
+                int minBtnWidth = form.LogicalToDeviceUnits(75);
+                int btnHeight = form.LogicalToDeviceUnits(24);
+                int btnGap = form.LogicalToDeviceUnits(12);
+                int bottomMargin = form.LogicalToDeviceUnits(12);
+
+                int uniformWidth = minBtnWidth;
+                foreach (Button btn in visibleButtons)
+                {
+                    btn.AutoSize = false;
+                    int preferred = TextRenderer.MeasureText(btn.Text, btn.Font).Width + form.LogicalToDeviceUnits(24);
+                    if (preferred > uniformWidth)
+                    {
+                        uniformWidth = preferred;
+                    }
+                }
+
+                int totalRowWidth = (visibleButtons.Count * uniformWidth) + ((visibleButtons.Count - 1) * btnGap);
+                int startX = Math.Max(form.LogicalToDeviceUnits(12), (form.ClientSize.Width - totalRowWidth) / 2);
+                int y = form.ClientSize.Height - bottomMargin - btnHeight;
+
+                for (int i = 0; i < visibleButtons.Count; i++)
+                {
+                    Button btn = visibleButtons[i];
+                    btn.Size = new Size(uniformWidth, btnHeight);
+                    btn.Location = new Point(startX + (i * (uniformWidth + btnGap)), y);
+                }
             }
 
             /// <summary>

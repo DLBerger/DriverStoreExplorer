@@ -2384,6 +2384,12 @@ namespace Rapr
             this.failedDriverKeys.Clear();
             this.lstDriverStoreEntries.Refresh();
 
+            var existingEntries = this.lstDriverStoreEntries?.Objects?
+                .OfType<DriverStoreEntry>()
+                .OrderByColumnName(this.lstDriverStoreEntries.PrimarySortColumn?.AspectName, this.lstDriverStoreEntries.PrimarySortOrder == SortOrder.Ascending)
+                .ThenByColumnName(this.lstDriverStoreEntries.SecondarySortColumn?.AspectName, this.lstDriverStoreEntries.SecondarySortOrder == SortOrder.Ascending)
+                .ToList();
+
             (bool allSucceeded, List<string> failedKeys) = await Task.Run(() =>
             {
                 var failed = new List<string>();
@@ -2395,7 +2401,9 @@ namespace Rapr
                     return (exported, failed);
                 }
 
-                var driverStoreEntries = this.driverStore.EnumeratePackages();
+                var driverStoreEntries = (existingEntries != null && existingEntries.Count > 0)
+                    ? existingEntries
+                    : this.driverStore.EnumeratePackages();
                 bool succeededAll = true;
                 int totalCount = driverStoreEntries.Count;
                 int currentIndex = 0;

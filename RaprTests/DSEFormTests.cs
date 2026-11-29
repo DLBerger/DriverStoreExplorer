@@ -1566,6 +1566,32 @@ namespace Rapr.Tests
             });
         }
 
+        [TestMethod]
+        public void ExportAllDriversToPath_ReusesLoadedListEntries_WithoutReEnumerating()
+        {
+            WithOperationForm((form, list) =>
+            {
+                var driver = CreateDriver("cached.inf", 1);
+                driver.DriverPublishedName = "oem1.inf";
+                list.SetObjects(new[] { driver });
+
+                SetField(form, "driverStore", new ExportTestDriverStore());
+
+                var task = (Task<bool>)typeof(DSEForm)
+                    .GetMethod("ExportAllDriversToPath", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(form, new object[] { @"C:\TestExportAllCached" });
+
+                var timeout = Stopwatch.StartNew();
+                while (!task.IsCompleted)
+                {
+                    Application.DoEvents();
+                    Assert.IsTrue(timeout.Elapsed < TimeSpan.FromSeconds(10), "ExportAllDriversToPath did not complete.");
+                }
+
+                Assert.IsTrue(task.GetAwaiter().GetResult());
+            });
+        }
+
         private static DriverStoreEntry CreateDriver(string infName, int version)
         {
             return new DriverStoreEntry
