@@ -514,7 +514,7 @@ namespace Rapr.Utils
                 throw new ArgumentNullException(nameof(driverStoreEntry));
             }
 
-            string folderName = driverStoreEntry.GetDriversBackupFolderName();
+            string folderName = driverStoreEntry.GetDriversBackupFolderName(Properties.Settings.Default.OnlyExportBareDriver);
             string targetPath = Path.Combine(destinationPath, folderName);
 
             // Distinct packages can share a device class, name and version (two GPU INFs for the

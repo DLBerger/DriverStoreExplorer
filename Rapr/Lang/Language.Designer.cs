@@ -687,6 +687,15 @@ namespace Rapr.Lang {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Only export bare driver.
+        /// </summary>
+        public static string Menu_Options_OnlyExportBareDriver {
+            get {
+                return ResourceManager.GetString("Menu_Options_OnlyExportBareDriver", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Use PnpUtil.
         /// </summary>
         public static string Menu_Options_UsePnpUtil {

@@ -33,10 +33,13 @@ namespace Rapr
         private Color savedBackColor;
         private Color savedForeColor;
         private bool operationInProgress;
+        private int progressGeneration;
 
         private HashSet<DriverStoreEntry> driversWithNewerDate = new HashSet<DriverStoreEntry>();
         private HashSet<DriverStoreEntry> unusedDriversToReview = new HashSet<DriverStoreEntry>();
+        private readonly HashSet<string> failedDriverKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private ToolStripMenuItem warnBeforeSelectingUnusedDriversStripMenuItem;
+        private ToolStripMenuItem onlyExportBareDriverStripMenuItem;
         private ToolStripMenuItem showDetailsPaneStripMenuItem;
         private DriverDetailsPanel detailsPanel;
         private Panel operationsColumn;
@@ -275,6 +278,7 @@ namespace Rapr
             this.ctxMenuSelectOldDrivers.Enabled = driverStore.SupportDeviceNameColumn;
             this.ctxMenuSelectUnusedDrivers.Enabled = !isCustomFolder && driverStore.SupportDeviceNameColumn;
             this.removeGhostDevicesToolStripMenuItem.Enabled = driverStore.Type == DriverStoreType.Online;
+            this.UpdateOnlyExportBareDriverMenuItem(driverStore);
 
             if (this.cbAddInstall.Visible)
             {
@@ -432,6 +436,15 @@ namespace Rapr
             };
             this.warnBeforeSelectingUnusedDriversStripMenuItem.Click += this.WarnBeforeSelectingUnusedDriversStripMenuItem_Click;
             this.optionsStripMenuItem.DropDownItems.Add(this.warnBeforeSelectingUnusedDriversStripMenuItem);
+
+            this.onlyExportBareDriverStripMenuItem = new ToolStripMenuItem
+            {
+                CheckOnClick = true,
+                Checked = Settings.Default.OnlyExportBareDriver,
+                Text = Language.Menu_Options_OnlyExportBareDriver,
+            };
+            this.onlyExportBareDriverStripMenuItem.Click += this.OnlyExportBareDriverStripMenuItem_Click;
+            this.optionsStripMenuItem.DropDownItems.Add(this.onlyExportBareDriverStripMenuItem);
 
             this.showDetailsPaneStripMenuItem = new ToolStripMenuItem
             {
@@ -727,6 +740,7 @@ namespace Rapr
                 this.lstDriverStoreEntries.ClearObjects();
                 this.driversWithNewerDate.Clear();
                 this.unusedDriversToReview.Clear();
+                this.failedDriverKeys.Clear();
 
                 var driverStoreEntries = await Task.Run(() => this.driverStore.EnumeratePackages()).ConfigureAwait(true);
                 this.lstDriverStoreEntries.SetObjects(driverStoreEntries);
@@ -1918,12 +1932,45 @@ namespace Rapr
             }
         }
 
+        private static string GetDriverErrorKey(DriverStoreEntry entry)
+        {
+            if (entry == null)
+            {
+                return null;
+            }
+
+            if (!string.IsNullOrEmpty(entry.DriverPublishedName))
+            {
+                return entry.DriverPublishedName;
+            }
+
+            if (!string.IsNullOrEmpty(entry.DriverFolderLocation))
+            {
+                return entry.DriverFolderLocation;
+            }
+
+            return entry.DriverInfName;
+        }
+
+        private bool IsDriverWithError(DriverStoreEntry entry)
+        {
+            string key = GetDriverErrorKey(entry);
+            return !string.IsNullOrEmpty(key) && this.failedDriverKeys?.Contains(key) == true;
+        }
+
         private void LstDriverStoreEntries_FormatCell(object sender, BrightIdeasSoftware.FormatCellEventArgs e)
         {
             DriverStoreEntry entry = (DriverStoreEntry)e.Model;
             if (this.themeColors.HighContrast && e.Item.Checked)
             {
                 e.SubItem.ForeColor = this.themeColors.HighlightTextColor;
+                return;
+            }
+
+            if (this.IsDriverWithError(entry))
+            {
+                e.SubItem.ForeColor = this.themeColors.HighContrast ? this.themeColors.HighlightTextColor
+                    : this.themeColors.Dark ? Color.White : Color.DarkRed;
                 return;
             }
 
@@ -1946,7 +1993,14 @@ namespace Rapr
 
         private void LstDriverStoreEntries_FormatRow(object sender, BrightIdeasSoftware.FormatRowEventArgs e)
         {
-            if (e.Item.Checked)
+            if (e.Model is DriverStoreEntry entry && this.IsDriverWithError(entry))
+            {
+                e.Item.BackColor = this.themeColors.HighContrast ? this.themeColors.HighlightColor
+                    : this.themeColors.Dark ? Color.FromArgb(110, 35, 35) : Color.FromArgb(255, 205, 210);
+                e.Item.ForeColor = this.themeColors.HighContrast ? this.themeColors.HighlightTextColor
+                    : this.themeColors.Dark ? Color.White : Color.DarkRed;
+            }
+            else if (e.Item.Checked)
             {
                 e.Item.BackColor = this.themeColors.HighContrast ? this.themeColors.HighlightColor
                     : this.themeColors.Dark ? Color.FromArgb(40, 65, 80) : Color.FromArgb(203, 232, 246);
@@ -1994,6 +2048,7 @@ namespace Rapr
         private void EndOperation()
         {
             this.operationInProgress = false;
+            this.progressGeneration++;
             this.toolStripProgressBar1.Visible = false;
             this.lstDriverStoreEntries.Enabled = true;
             this.buttonEnumerate.Enabled = true;
@@ -2033,8 +2088,14 @@ namespace Rapr
 
         private void ShowDriverPackageProgress(string statusFormat, int currentIndex, int totalCount, string displayName)
         {
+            int generation = this.progressGeneration;
             Action update = () =>
             {
+                if (generation != this.progressGeneration || !this.operationInProgress)
+                {
+                    return;
+                }
+
                 if (this.lblStatus != null)
                 {
                     this.ShowStatus(
@@ -2067,6 +2128,15 @@ namespace Rapr
 
         private void ShowStatus(Status status, string text, string detail = null, bool usePopup = false)
         {
+            if (usePopup)
+            {
+                this.progressGeneration++;
+                if (this.toolStripProgressBar1 != null)
+                {
+                    this.toolStripProgressBar1.Visible = false;
+                }
+            }
+
             this.lblStatus.Text = text.Replace("\r\n", "\n").Replace("\n", " ");
             bool requiresReview = this.lstDriverStoreEntries.CheckedObjects?
                 .Any(this.unusedDriversToReview.Contains) == true;
@@ -2189,15 +2259,19 @@ namespace Rapr
 
         private async Task<bool> ExportAllDriversToPath(string destinationPath)
         {
-            return await Task.Run(() =>
+            this.failedDriverKeys.Clear();
+            this.lstDriverStoreEntries.Refresh();
+
+            (bool allSucceeded, List<string> failedKeys) = await Task.Run(() =>
             {
+                var failed = new List<string>();
                 if (!this.driverStore.SupportExportDriver)
                 {
-                    return this.driverStore.ExportAllDrivers(destinationPath);
+                    return (this.driverStore.ExportAllDrivers(destinationPath), failed);
                 }
 
                 var driverStoreEntries = this.driverStore.EnumeratePackages();
-                bool allSucceeded = true;
+                bool succeededAll = true;
                 int totalCount = driverStoreEntries.Count;
                 int currentIndex = 0;
 
@@ -2215,18 +2289,34 @@ namespace Rapr
                         if (!this.driverStore.ExportDriver(entry, destinationPath))
                         {
                             Trace.TraceError($"Failed to export driver package '{entry.DriverInfName}'.");
-                            allSucceeded = false;
+                            succeededAll = false;
+                            string key = GetDriverErrorKey(entry);
+                            if (!string.IsNullOrEmpty(key))
+                            {
+                                failed.Add(key);
+                            }
                         }
                     }
                     catch (Exception ex)
                     {
                         Trace.TraceError($"Failed to export driver package '{entry.DriverInfName}': {ex}");
-                        allSucceeded = false;
+                        succeededAll = false;
+                        string key = GetDriverErrorKey(entry);
+                        if (!string.IsNullOrEmpty(key))
+                        {
+                            failed.Add(key);
+                        }
                     }
                 }
 
-                return allSucceeded;
+                return (succeededAll, failed);
             }).ConfigureAwait(true);
+
+            this.progressGeneration++;
+            this.failedDriverKeys.UnionWith(failedKeys);
+            this.lstDriverStoreEntries.Refresh();
+
+            return allSucceeded;
         }
 
         private DialogResult ShowMessageBox(
@@ -2270,6 +2360,22 @@ namespace Rapr
         {
             Settings.Default.WarnBeforeSelectingUnusedDrivers = this.warnBeforeSelectingUnusedDriversStripMenuItem.Checked;
             Settings.Default.Save();
+        }
+
+        private void OnlyExportBareDriverStripMenuItem_Click(object sender, System.EventArgs e)
+        {
+            Settings.Default.OnlyExportBareDriver = this.onlyExportBareDriverStripMenuItem.Checked;
+            Settings.Default.Save();
+        }
+
+        private void UpdateOnlyExportBareDriverMenuItem(IDriverStore store)
+        {
+            if (this.onlyExportBareDriverStripMenuItem != null)
+            {
+                bool isDism = store is DismUtil;
+                this.onlyExportBareDriverStripMenuItem.Checked = isDism || Settings.Default.OnlyExportBareDriver;
+                this.onlyExportBareDriverStripMenuItem.Enabled = !isDism;
+            }
         }
 
         private void ShowDetailsPaneStripMenuItem_Click(object sender, System.EventArgs e)
@@ -2319,10 +2425,13 @@ namespace Rapr
                 if (driverStoreEntries?.Count > 0)
                 {
                     this.StartOperation();
+                    this.failedDriverKeys.Clear();
+                    this.lstDriverStoreEntries.Refresh();
 
-                    (bool allSucceeded, string detailResult) = await Task.Run(() =>
+                    (bool allSucceeded, string detailResult, List<string> failedKeys) = await Task.Run(() =>
                     {
                         bool totalResult = true;
+                        var failed = new List<string>();
                         StringBuilder sb = new StringBuilder();
                         int totalCount = driverStoreEntries.Count;
                         int currentIndex = 0;
@@ -2348,6 +2457,15 @@ namespace Rapr
                                 succeeded = false;
                             }
 
+                            if (!succeeded)
+                            {
+                                string key = GetDriverErrorKey(entry);
+                                if (!string.IsNullOrEmpty(key))
+                                {
+                                    failed.Add(key);
+                                }
+                            }
+
                             string resultTxt = string.Format(
                                 succeeded ? Language.Message_Export_Success : Language.Message_Export_Fail,
                                 entry.DriverPublishedName,
@@ -2363,8 +2481,12 @@ namespace Rapr
                             totalResult &= succeeded;
                         }
 
-                        return (totalResult, sb.ToString());
+                        return (totalResult, sb.ToString(), failed);
                     }).ConfigureAwait(true);
+
+                    this.progressGeneration++;
+                    this.failedDriverKeys.UnionWith(failedKeys);
+                    this.lstDriverStoreEntries.Refresh();
 
                     if (allSucceeded)
                     {

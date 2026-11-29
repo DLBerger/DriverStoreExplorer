@@ -297,6 +297,7 @@ namespace JR.Utils.GUI.Forms
                 // button1
                 // 
                 this.button1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+                this.button1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
                 this.button1.AutoSize = true;
                 this.button1.DialogResult = System.Windows.Forms.DialogResult.OK;
                 this.button1.Location = new System.Drawing.Point(11, 67);
@@ -345,15 +346,17 @@ namespace JR.Utils.GUI.Forms
                 this.tableLayoutPanel1.Name = "tableLayoutPanel1";
                 this.tableLayoutPanel1.RowCount = 1;
                 this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-                this.tableLayoutPanel1.Size = new System.Drawing.Size(268, 59);
+                this.tableLayoutPanel1.Size = new System.Drawing.Size(260, 59);
                 this.tableLayoutPanel1.TabIndex = 1;
                 // 
                 // pictureBoxForIcon
                 // 
                 this.pictureBoxForIcon.BackColor = System.Drawing.Color.Transparent;
                 this.pictureBoxForIcon.Location = new System.Drawing.Point(15, 19);
+                this.pictureBoxForIcon.Margin = new System.Windows.Forms.Padding(8);
                 this.pictureBoxForIcon.Name = "pictureBoxForIcon";
                 this.pictureBoxForIcon.Size = new System.Drawing.Size(32, 32);
+                this.pictureBoxForIcon.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
                 this.pictureBoxForIcon.TabIndex = 8;
                 this.pictureBoxForIcon.TabStop = false;
                 // 
@@ -386,8 +389,8 @@ namespace JR.Utils.GUI.Forms
                 // 
                 // FlexibleMessageBoxForm
                 // 
-                this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-                this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+                this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+                this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
                 this.ClientSize = new System.Drawing.Size(260, 102);
                 this.Controls.Add(this.button3);
                 this.Controls.Add(this.button2);
@@ -567,21 +570,42 @@ namespace JR.Utils.GUI.Forms
                 var stringRows = GetStringRows(text);
                 if (stringRows == null) return;
 
-                //Calculate whole text height
-                var textHeight = TextRenderer.MeasureText(text, FONT).Height;
-
-                //Calculate width for longest text line
-                const int SCROLLBAR_WIDTH_OFFSET = 15;
-                var longestTextRowWidth = stringRows.Max(textForRow => TextRenderer.MeasureText(textForRow, FONT).Width);
-                var captionWidth = TextRenderer.MeasureText(caption, SystemFonts.CaptionFont).Width;
-                var textWidth = Math.Max(longestTextRowWidth + SCROLLBAR_WIDTH_OFFSET, captionWidth);
-
                 //Calculate margins
                 var marginWidth = flexibleMessageBoxForm.Width - flexibleMessageBoxForm.richTextBoxMessage.Width;
                 var marginHeight = flexibleMessageBoxForm.Height - flexibleMessageBoxForm.richTextBoxMessage.Height;
 
-                //Set calculated dialog size (if the calculated values exceed the maximums, they were cut by windows forms automatically)
-                flexibleMessageBoxForm.Size = new Size(textWidth + marginWidth, textHeight + marginHeight);
+                //Calculate width for longest text line and caption
+                int scrollbarWidthOffset = flexibleMessageBoxForm.LogicalToDeviceUnits(28);
+                int captionChromeOffset = flexibleMessageBoxForm.LogicalToDeviceUnits(80);
+                int textHeightPadding = flexibleMessageBoxForm.LogicalToDeviceUnits(16);
+                var longestTextRowWidth = stringRows.Max(textForRow => TextRenderer.MeasureText(textForRow, FONT).Width);
+                var captionWidth = TextRenderer.MeasureText(caption ?? string.Empty, SystemFonts.CaptionFont).Width + captionChromeOffset;
+                var textWidth = Math.Max(longestTextRowWidth + scrollbarWidthOffset, captionWidth - marginWidth);
+
+                int maxTextWidth = Math.Max(flexibleMessageBoxForm.LogicalToDeviceUnits(100), flexibleMessageBoxForm.MaximumSize.Width - marginWidth);
+                int measuredTextWidth = Math.Min(textWidth, maxTextWidth);
+
+                //Calculate whole text height with word wrapping at the constrained width
+                var textHeight = TextRenderer.MeasureText(
+                    text,
+                    FONT,
+                    new Size(measuredTextWidth, int.MaxValue),
+                    TextFormatFlags.WordBreak).Height + textHeightPadding;
+
+                int buttonGap = flexibleMessageBoxForm.LogicalToDeviceUnits(12);
+                int visibleButtonWidth = flexibleMessageBoxForm.LogicalToDeviceUnits(24);
+                if (flexibleMessageBoxForm.button1.Visible) visibleButtonWidth += flexibleMessageBoxForm.button1.Width + buttonGap;
+                if (flexibleMessageBoxForm.button2.Visible) visibleButtonWidth += flexibleMessageBoxForm.button2.Width + buttonGap;
+                if (flexibleMessageBoxForm.button3.Visible) visibleButtonWidth += flexibleMessageBoxForm.button3.Width + buttonGap;
+
+                int minWidth = Math.Max(flexibleMessageBoxForm.LogicalToDeviceUnits(320), visibleButtonWidth);
+                int minHeight = flexibleMessageBoxForm.LogicalToDeviceUnits(150);
+                flexibleMessageBoxForm.MinimumSize = new Size(minWidth, minHeight);
+
+                //Set calculated dialog size (if the calculated values exceed the maximums, they are capped by MaximumSize)
+                flexibleMessageBoxForm.Size = new Size(
+                    Math.Max(minWidth, measuredTextWidth + marginWidth),
+                    Math.Max(minHeight, textHeight + marginHeight));
             }
 
             /// <summary>
@@ -871,11 +895,12 @@ namespace JR.Utils.GUI.Forms
                 flexibleMessageBoxForm.Font = FONT;
                 flexibleMessageBoxForm.richTextBoxMessage.Font = FONT;
 
-                //Calculate the dialogs start size (Try to auto-size width to show longest text row). Also set the maximum dialog size. 
-                SetDialogSizes(flexibleMessageBoxForm, text, caption);
-
-                //Set the dialogs start position when given. Otherwise center the dialog on the current screen.
-                SetDialogStartPosition(flexibleMessageBoxForm, owner);
+                //Size and position after DPI scaling completes on Load
+                flexibleMessageBoxForm.Load += (sender, e) =>
+                {
+                    SetDialogSizes(flexibleMessageBoxForm, text, caption);
+                    SetDialogStartPosition(flexibleMessageBoxForm, owner);
+                };
 
                 //Show the dialog
                 return flexibleMessageBoxForm.ShowDialog(owner);

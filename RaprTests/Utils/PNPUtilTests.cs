@@ -1216,6 +1216,12 @@ oem47.inf
         [TestMethod]
         public void GetUniqueExportFolderPathCreatesUniqueSubfolders()
         {
+            var settings = (System.Configuration.ApplicationSettingsBase)typeof(DriverStoreEntry).Assembly
+                .GetType("Rapr.Properties.Settings")
+                .GetProperty("Default", BindingFlags.Static | BindingFlags.Public)
+                .GetValue(null);
+            object previous = settings["OnlyExportBareDriver"];
+
             var getUniquePath = (Func<DriverStoreEntry, string, string>)typeof(PnpUtil)
                 .GetMethod("GetUniqueExportFolderPath", BindingFlags.Static | BindingFlags.NonPublic)
                 .CreateDelegate(typeof(Func<DriverStoreEntry, string, string>));
@@ -1232,15 +1238,21 @@ oem47.inf
                     DriverInfName = "net.inf",
                 };
 
+                settings["OnlyExportBareDriver"] = false;
                 string firstPath = getUniquePath(entry, tempRoot);
-                Assert.AreEqual(System.IO.Path.Combine(tempRoot, entry.GetDriversBackupFolderName()), firstPath);
+                Assert.AreEqual(System.IO.Path.Combine(tempRoot, entry.GetDriversBackupFolderName(false)), firstPath);
 
                 System.IO.Directory.CreateDirectory(firstPath);
                 string secondPath = getUniquePath(entry, tempRoot);
                 Assert.AreEqual(firstPath + "_1", secondPath);
+
+                settings["OnlyExportBareDriver"] = true;
+                string barePath = getUniquePath(entry, tempRoot);
+                Assert.AreEqual(System.IO.Path.Combine(tempRoot, "net_1.0.0.0"), barePath);
             }
             finally
             {
+                settings["OnlyExportBareDriver"] = previous;
                 if (System.IO.Directory.Exists(tempRoot))
                 {
                     System.IO.Directory.Delete(tempRoot, recursive: true);

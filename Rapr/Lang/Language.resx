@@ -549,6 +549,9 @@ Continue selecting drivers?</value>
   <data name="Menu_Options_WarnBeforeSelectingUnusedDrivers" xml:space="preserve">
     <value>Warn Before Selecting Unused Drivers</value>
   </data>
+  <data name="Menu_Options_OnlyExportBareDriver" xml:space="preserve">
+    <value>Only export bare driver</value>
+  </data>
   <data name="Menu_Options_ShowDetailsPane" xml:space="preserve">
     <value>Show Details Pane</value>
   </data>

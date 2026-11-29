@@ -222,5 +222,18 @@ namespace Rapr.Properties {
                 this["LogRetentionPeriod"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        [global::System.Configuration.SettingsManageabilityAttribute(global::System.Configuration.SettingsManageability.Roaming)]
+        public bool OnlyExportBareDriver {
+            get {
+                return ((bool)(this["OnlyExportBareDriver"]));
+            }
+            set {
+                this["OnlyExportBareDriver"] = value;
+            }
+        }
     }
 }

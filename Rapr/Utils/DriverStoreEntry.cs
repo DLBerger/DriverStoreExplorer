@@ -75,14 +75,14 @@ namespace Rapr.Utils
         /// <summary>
         /// The folder name (not include full path) that contains the driver.
         /// </summary>
-        public string DriverFolderName => Path.GetFileName(DriverFolderLocation);
+        public string DriverFolderName => Path.GetFileName(this.DriverFolderLocation?.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
 
         /// <summary>
         /// Generate a folder name following the DriversBackup naming convention:
         /// DeviceCategory\DeviceName Version
         /// For drivers without devices: "Drivers without existing device\DeviceCategory\DeviceName Version"
         /// </summary>
-        public string GetDriversBackupFolderName()
+        public string GetDriversBackupFolderName(bool bareDriverOnly = false)
         {
             // Check if this is a driver without an existing device
             // This happens when DeviceName is null/empty and we had to fall back to INF name
@@ -105,6 +105,13 @@ namespace Rapr.Utils
             if (this.DriverVersion != null)
             {
                 folderName += $"_{this.DriverVersion}";
+            }
+
+            if (bareDriverOnly)
+            {
+                return !string.IsNullOrEmpty(this.DriverFolderName)
+                    ? this.DriverFolderName
+                    : folderName;
             }
 
             if (isDriverWithoutDevice)

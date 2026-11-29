@@ -92,5 +92,54 @@ namespace Rapr.Tests
             entry.SetDriverDateAndVersion("2026-10-06 31.0.15.3623");
             Assert.AreEqual(new DateTime(2026, 10, 6), entry.DriverDate);
         }
+
+        [TestMethod]
+        public void GetDriversBackupFolderName_RespectsBareDriverOnlyFlag()
+        {
+            var withDevice = new DriverStoreEntry
+            {
+                DeviceName = "Contoso Adapter",
+                DriverClass = "Net",
+                DriverVersion = new Version(1, 2, 3, 4),
+                DriverInfName = "contoso.inf",
+            };
+
+            Assert.AreEqual(
+                @"Net\Contoso Adapter_1.2.3.4",
+                withDevice.GetDriversBackupFolderName(bareDriverOnly: false));
+            Assert.AreEqual(
+                "Contoso Adapter_1.2.3.4",
+                withDevice.GetDriversBackupFolderName(bareDriverOnly: true));
+
+            var withoutDevice = new DriverStoreEntry
+            {
+                DriverClass = "Net",
+                DriverVersion = new Version(2, 0, 0, 0),
+                DriverInfName = "contoso.inf",
+            };
+
+            Assert.AreEqual(
+                @"Drivers without existing device\Net\contoso_2.0.0.0",
+                withoutDevice.GetDriversBackupFolderName(bareDriverOnly: false));
+            Assert.AreEqual(
+                "contoso_2.0.0.0",
+                withoutDevice.GetDriversBackupFolderName(bareDriverOnly: true));
+
+            var withStoreFolder = new DriverStoreEntry
+            {
+                DeviceName = "Contoso Adapter",
+                DriverClass = "Net",
+                DriverVersion = new Version(1, 2, 3, 4),
+                DriverInfName = "contoso.inf",
+                DriverFolderLocation = @"C:\Windows\System32\DriverStore\FileRepository\contoso.inf_amd64_1234567890abcdef",
+            };
+
+            Assert.AreEqual(
+                @"Net\Contoso Adapter_1.2.3.4",
+                withStoreFolder.GetDriversBackupFolderName(bareDriverOnly: false));
+            Assert.AreEqual(
+                "contoso.inf_amd64_1234567890abcdef",
+                withStoreFolder.GetDriversBackupFolderName(bareDriverOnly: true));
+        }
     }
 }

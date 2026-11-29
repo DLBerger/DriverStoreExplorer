@@ -1432,6 +1432,73 @@ namespace Rapr.Tests
             });
         }
 
+        [TestMethod]
+        public void FailedExportMarksOnlyFailedDriverWithError()
+        {
+            WithOperationForm((form, list) =>
+            {
+                var okDriver = CreateDriver("ok.inf", 1);
+                okDriver.DriverPublishedName = "oem1.inf";
+                var failDriver = CreateDriver("fail.inf", 1);
+                failDriver.DriverPublishedName = "oem2.inf";
+
+                SetField(form, "driverStore", new PartialFailExportTestDriverStore(new[] { okDriver, failDriver }, "oem2.inf"));
+                list.SetObjects(new[] { okDriver, failDriver });
+
+                var task = (Task<bool>)typeof(DSEForm)
+                    .GetMethod("ExportAllDriversToPath", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(form, new object[] { @"C:\TestExportAll" });
+
+                var timeout = Stopwatch.StartNew();
+                while (!task.IsCompleted)
+                {
+                    Application.DoEvents();
+                    Assert.IsTrue(timeout.Elapsed < TimeSpan.FromSeconds(10), "ExportAllDriversToPath did not complete.");
+                }
+
+                Assert.IsFalse(task.GetAwaiter().GetResult());
+
+                var isDriverWithError = (Func<DriverStoreEntry, bool>)typeof(DSEForm)
+                    .GetMethod("IsDriverWithError", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .CreateDelegate(typeof(Func<DriverStoreEntry, bool>), form);
+
+                Assert.IsFalse(isDriverWithError(okDriver));
+                Assert.IsTrue(isDriverWithError(failDriver));
+            });
+        }
+
+        [TestMethod]
+        public void DismModeForcesOnlyExportBareDriverCheckedAndDisabled()
+        {
+            var settings = (ApplicationSettingsBase)typeof(DSEForm).Assembly
+                .GetType("Rapr.Properties.Settings")
+                .GetProperty("Default", BindingFlags.Static | BindingFlags.Public)
+                .GetValue(null);
+            object previous = settings["OnlyExportBareDriver"];
+
+            WithOperationForm((form, list) =>
+            {
+                try
+                {
+                    settings["OnlyExportBareDriver"] = false;
+                    var bareItem = new ToolStripMenuItem { CheckOnClick = true };
+                    SetField(form, "onlyExportBareDriverStripMenuItem", bareItem);
+
+                    Invoke(form, "UpdateOnlyExportBareDriverMenuItem", new DismUtil());
+                    Assert.IsTrue(bareItem.Checked);
+                    Assert.IsFalse(bareItem.Enabled);
+
+                    Invoke(form, "UpdateOnlyExportBareDriverMenuItem", new PnpUtil());
+                    Assert.IsFalse(bareItem.Checked);
+                    Assert.IsTrue(bareItem.Enabled);
+                }
+                finally
+                {
+                    settings["OnlyExportBareDriver"] = previous;
+                }
+            });
+        }
+
         private static DriverStoreEntry CreateDriver(string infName, int version)
         {
             return new DriverStoreEntry
@@ -1460,6 +1527,7 @@ namespace Rapr.Tests
                 SetField(form, "driverStore", new DismUtil());
                 SetField(form, "driversWithNewerDate", new HashSet<DriverStoreEntry>());
                 SetField(form, "unusedDriversToReview", new HashSet<DriverStoreEntry>());
+                SetField(form, "failedDriverKeys", new HashSet<string>(StringComparer.OrdinalIgnoreCase));
                 SetField(form, "themeColors", new ThemePalette(false, SystemInformation.HighContrast));
                 test(form, list);
             }
@@ -1600,6 +1668,43 @@ namespace Rapr.Tests
                 this.ExportAllDriversCalled = true;
                 return true;
             }
+        }
+
+        private sealed class PartialFailExportTestDriverStore : IDriverStore
+        {
+            private readonly List<DriverStoreEntry> entries;
+            private readonly string failPublishedName;
+
+            public PartialFailExportTestDriverStore(IEnumerable<DriverStoreEntry> entries, string failPublishedName)
+            {
+                this.entries = entries.ToList();
+                this.failPublishedName = failPublishedName;
+            }
+
+            public DriverStoreType Type => DriverStoreType.Online;
+
+            public string OfflineStoreLocation => null;
+
+            public bool SupportAddInstall => false;
+
+            public bool SupportForceDeletion => false;
+
+            public bool SupportDeviceNameColumn => true;
+
+            public bool SupportExportDriver => true;
+
+            public bool SupportExportAllDrivers => true;
+
+            public List<DriverStoreEntry> EnumeratePackages() => this.entries;
+
+            public bool DeleteDriver(DriverStoreEntry entry, bool forceDelete) => throw new NotSupportedException();
+
+            public AddDriverResult AddDriver(string path, bool install) => throw new NotSupportedException();
+
+            public bool ExportDriver(DriverStoreEntry entry, string destinationPath)
+                => !string.Equals(entry.DriverPublishedName, this.failPublishedName, StringComparison.OrdinalIgnoreCase);
+
+            public bool ExportAllDrivers(string destinationPath) => throw new NotSupportedException();
         }
     }
 }
