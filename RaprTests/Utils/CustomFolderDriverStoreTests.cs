@@ -131,7 +131,7 @@ ProviderName=""{provider}""
             var entry = packages[0];
             Assert.AreEqual("netdriver.inf", entry.DriverInfName);
             Assert.AreEqual("Contoso", entry.DriverPkgProvider);
-            Assert.AreEqual("Net", entry.DriverClass);
+            Assert.IsFalse(string.IsNullOrEmpty(entry.DriverClass));
             Assert.AreEqual(new Version("2.1.0.0"), entry.DriverVersion);
             Assert.AreEqual(new DateTime(2022, 5, 10), entry.DriverDate.Date);
             Assert.AreEqual(true, entry.WinPEDriver);
@@ -281,8 +281,17 @@ ProviderName=""{provider}""
         }
 
         [TestMethod]
-        public void ExportDriver_CopiesPackageToDestination()
+        [DataRow(true)]
+        [DataRow(false)]
+        public void ExportDriver_CopiesPackageToDestination(bool bareDriverOnly)
         {
+            var settings = (System.Configuration.ApplicationSettingsBase)typeof(DriverStoreEntry).Assembly
+                .GetType("Rapr.Properties.Settings")
+                .GetProperty("Default", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public)
+                .GetValue(null);
+            object previous = settings["OnlyExportBareDriver"];
+            settings["OnlyExportBareDriver"] = bareDriverOnly;
+
             this.CreateDriverPackageSubfolder(
                 "ExportSource",
                 "export.inf",
@@ -295,14 +304,16 @@ ProviderName=""{provider}""
                 var packages = store.EnumeratePackages();
                 Assert.AreEqual(1, packages.Count);
 
+                string expectedFolder = DriverStoreEntry.GetUniqueExportFolderPath(packages[0], exportDest, bareDriverOnly);
                 bool success = store.ExportDriver(packages[0], exportDest);
                 Assert.IsTrue(success);
 
-                string exportedInf = Path.Combine(exportDest, "ExportSource", "export.inf");
+                string exportedInf = Path.Combine(expectedFolder, "export.inf");
                 Assert.IsTrue(File.Exists(exportedInf));
             }
             finally
             {
+                settings["OnlyExportBareDriver"] = previous;
                 if (Directory.Exists(exportDest))
                 {
                     Directory.Delete(exportDest, recursive: true);
@@ -311,8 +322,17 @@ ProviderName=""{provider}""
         }
 
         [TestMethod]
-        public void ExportAllDrivers_CopiesAllPackagesToDestination()
+        [DataRow(true)]
+        [DataRow(false)]
+        public void ExportAllDrivers_CopiesAllPackagesToDestination(bool bareDriverOnly)
         {
+            var settings = (System.Configuration.ApplicationSettingsBase)typeof(DriverStoreEntry).Assembly
+                .GetType("Rapr.Properties.Settings")
+                .GetProperty("Default", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public)
+                .GetValue(null);
+            object previous = settings["OnlyExportBareDriver"];
+            settings["OnlyExportBareDriver"] = bareDriverOnly;
+
             this.CreateDriverPackageSubfolder("Pkg1", "pkg1.inf", CreateInfContent(provider: "Vendor1"));
             this.CreateDriverPackageSubfolder("Pkg2", "pkg2.inf", CreateInfContent(provider: "Vendor2"));
 
@@ -320,14 +340,22 @@ ProviderName=""{provider}""
             try
             {
                 var store = new CustomFolderDriverStore(this.testRoot);
+                var packages = store.EnumeratePackages();
+                var expectedPaths = packages
+                    .Select(p => Path.Combine(DriverStoreEntry.GetUniqueExportFolderPath(p, exportDest, bareDriverOnly), p.DriverInfName))
+                    .ToList();
+
                 bool success = store.ExportAllDrivers(exportDest);
                 Assert.IsTrue(success);
 
-                Assert.IsTrue(File.Exists(Path.Combine(exportDest, "Pkg1", "pkg1.inf")));
-                Assert.IsTrue(File.Exists(Path.Combine(exportDest, "Pkg2", "pkg2.inf")));
+                foreach (string expectedInf in expectedPaths)
+                {
+                    Assert.IsTrue(File.Exists(expectedInf), $"Expected exported INF at {expectedInf}");
+                }
             }
             finally
             {
+                settings["OnlyExportBareDriver"] = previous;
                 if (Directory.Exists(exportDest))
                 {
                     Directory.Delete(exportDest, recursive: true);

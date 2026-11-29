@@ -593,26 +593,11 @@ namespace Rapr.Utils
                 throw new ArgumentException("Destination path cannot be null or empty.", nameof(destinationPath));
             }
 
-            string targetPath = GetUniqueExportFolderPath(driverStoreEntry, destinationPath);
+            string targetPath = DriverStoreEntry.GetUniqueExportFolderPath(driverStoreEntry, destinationPath);
             Directory.CreateDirectory(targetPath);
 
             string output = "";
             return PnpUtilHelper(PnpUtilOption.Export, driverStoreEntry.DriverPublishedName, targetPath, ref output, out _);
-        }
-
-        private static string GetUniqueExportFolderPath(DriverStoreEntry driverStoreEntry, string destinationPath)
-        {
-            string folderName = driverStoreEntry.GetDriversBackupFolderName(Properties.Settings.Default.OnlyExportBareDriver);
-            string targetPath = Path.Combine(destinationPath, folderName);
-
-            // Distinct packages can share a device class, name and version (two GPU INFs for the
-            // same card), so the folder name is not unique. Never write into an existing export.
-            for (int suffix = 1; Directory.Exists(targetPath); suffix++)
-            {
-                targetPath = Path.Combine(destinationPath, $"{folderName}_{suffix}");
-            }
-
-            return targetPath;
         }
 
         public bool ExportAllDrivers(string destinationPath)

@@ -275,9 +275,9 @@ namespace Rapr.Utils
         {
             try
             {
-                if (!Directory.Exists(destinationPath))
+                if (driverStoreEntry == null)
                 {
-                    Directory.CreateDirectory(destinationPath);
+                    return false;
                 }
 
                 string sourceFolderPath = driverStoreEntry.DriverFolderLocation;
@@ -288,13 +288,8 @@ namespace Rapr.Utils
                     return false;
                 }
 
-                string exportFolderName = driverStoreEntry.DriverFolderName;
-                string targetFolderPath = Path.Combine(destinationPath, exportFolderName);
-
-                if (Directory.Exists(targetFolderPath))
-                {
-                    Directory.Delete(targetFolderPath, recursive: true);
-                }
+                string targetFolderPath = DriverStoreEntry.GetUniqueExportFolderPath(driverStoreEntry, destinationPath);
+                Directory.CreateDirectory(targetFolderPath);
 
                 this.CopyDirectory(sourceFolderPath, targetFolderPath, overwrite: true);
 
@@ -317,21 +312,16 @@ namespace Rapr.Utils
                     Directory.CreateDirectory(destinationPath);
                 }
 
-                foreach (var driverFolder in Directory.GetDirectories(this.folderPath))
+                var packages = this.EnumeratePackages();
+                bool allSucceeded = true;
+
+                foreach (var package in packages)
                 {
-                    var folderName = Path.GetFileName(driverFolder);
-                    var targetFolderPath = Path.Combine(destinationPath, folderName);
-
-                    if (Directory.Exists(targetFolderPath))
-                    {
-                        Directory.Delete(targetFolderPath, recursive: true);
-                    }
-
-                    this.CopyDirectory(driverFolder, targetFolderPath, overwrite: true);
+                    allSucceeded &= this.ExportDriver(package, destinationPath);
                 }
 
                 Trace.TraceInformation($"Exported all drivers to: {destinationPath}");
-                return true;
+                return allSucceeded;
             }
             catch (Exception ex)
             {
@@ -455,6 +445,23 @@ namespace Rapr.Utils
                 if (classMatch.Success)
                 {
                     driverClass = ResolveInfToken(classMatch.Groups[1].Value.Trim(), strings);
+                }
+
+                var classGuidMatch = Regex.Match(
+                    infContent,
+                    @"^ClassGuid\s*=\s*([^\r\n;]+)",
+                    RegexOptions.IgnoreCase | RegexOptions.Multiline);
+                if (classGuidMatch.Success)
+                {
+                    string classGuidToken = ResolveInfToken(classGuidMatch.Groups[1].Value.Trim(), strings);
+                    if (Guid.TryParse(classGuidToken, out Guid classGuid))
+                    {
+                        string classDescription = ConfigManager.GetClassProperty<string>(classGuid, DeviceHelper.DEVPKEY_DeviceClass_Name);
+                        if (!string.IsNullOrEmpty(classDescription))
+                        {
+                            driverClass = classDescription;
+                        }
+                    }
                 }
 
                 string providerRaw = "Custom Folder";

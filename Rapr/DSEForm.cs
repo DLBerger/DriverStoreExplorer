@@ -239,7 +239,7 @@ namespace Rapr
             this.usePnpUtilStripMenuItem.Visible = showSystemStoreOptions;
             this.toolStripSeparator6.Visible = showSystemStoreOptions;
             this.includeBootCriticalDriversStripMenuItem.Visible = showSystemStoreOptions;
-            this.optionsStripMenuItem.Visible = showSystemStoreOptions;
+            this.optionsStripMenuItem.Visible = true;
             this.ctxMenuOpenDeviceProperties.Visible = showSystemStoreOptions;
 
             switch (driverStore.Type)

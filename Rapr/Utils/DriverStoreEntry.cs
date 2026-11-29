@@ -124,6 +124,46 @@ namespace Rapr.Utils
             }
         }
 
+        /// <summary>
+        /// Resolves a unique destination directory path for exporting a driver package,
+        /// honoring the global bare-driver export setting across all driver store backends.
+        /// </summary>
+        public static string GetUniqueExportFolderPath(DriverStoreEntry driverStoreEntry, string destinationPath)
+        {
+            return GetUniqueExportFolderPath(
+                driverStoreEntry,
+                destinationPath,
+                Properties.Settings.Default.OnlyExportBareDriver);
+        }
+
+        /// <summary>
+        /// Resolves a unique destination directory path for exporting a driver package.
+        /// </summary>
+        public static string GetUniqueExportFolderPath(DriverStoreEntry driverStoreEntry, string destinationPath, bool bareDriverOnly)
+        {
+            if (driverStoreEntry == null)
+            {
+                throw new ArgumentNullException(nameof(driverStoreEntry));
+            }
+
+            if (string.IsNullOrWhiteSpace(destinationPath))
+            {
+                throw new ArgumentException("Destination path cannot be null or empty.", nameof(destinationPath));
+            }
+
+            string folderName = driverStoreEntry.GetDriversBackupFolderName(bareDriverOnly);
+            string targetPath = Path.Combine(destinationPath, folderName);
+
+            // Distinct packages can share a device class, name and version (two GPU INFs for the
+            // same card), so the folder name is not unique. Never write into an existing export.
+            for (int suffix = 1; Directory.Exists(targetPath); suffix++)
+            {
+                targetPath = Path.Combine(destinationPath, $"{folderName}_{suffix}");
+            }
+
+            return targetPath;
+        }
+
         // Compiled regex patterns for better performance
         private static readonly Regex InvalidCharsRegex = new Regex(@"[<>:""|?*/\\]|[\x00-\x1F]", RegexOptions.Compiled);
         private static readonly Regex MultipleSpacesRegex = new Regex(@"\s+", RegexOptions.Compiled);

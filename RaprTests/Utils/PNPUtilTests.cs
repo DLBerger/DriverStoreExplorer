@@ -1231,10 +1231,6 @@ oem47.inf
                 .GetValue(null);
             object previous = settings["OnlyExportBareDriver"];
 
-            var getUniquePath = (Func<DriverStoreEntry, string, string>)typeof(PnpUtil)
-                .GetMethod("GetUniqueExportFolderPath", BindingFlags.Static | BindingFlags.NonPublic)
-                .CreateDelegate(typeof(Func<DriverStoreEntry, string, string>));
-
             string tempRoot = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "RaprPnpExport_" + Guid.NewGuid().ToString("N"));
             System.IO.Directory.CreateDirectory(tempRoot);
             try
@@ -1248,15 +1244,15 @@ oem47.inf
                 };
 
                 settings["OnlyExportBareDriver"] = false;
-                string firstPath = getUniquePath(entry, tempRoot);
+                string firstPath = DriverStoreEntry.GetUniqueExportFolderPath(entry, tempRoot);
                 Assert.AreEqual(System.IO.Path.Combine(tempRoot, entry.GetDriversBackupFolderName(false)), firstPath);
 
                 System.IO.Directory.CreateDirectory(firstPath);
-                string secondPath = getUniquePath(entry, tempRoot);
+                string secondPath = DriverStoreEntry.GetUniqueExportFolderPath(entry, tempRoot);
                 Assert.AreEqual(firstPath + "_1", secondPath);
 
                 settings["OnlyExportBareDriver"] = true;
-                string barePath = getUniquePath(entry, tempRoot);
+                string barePath = DriverStoreEntry.GetUniqueExportFolderPath(entry, tempRoot);
                 Assert.AreEqual(System.IO.Path.Combine(tempRoot, "net_1.0.0.0"), barePath);
             }
             finally
