@@ -166,7 +166,8 @@ namespace Rapr.Utils
             }
 
             // Remove trailing periods and spaces (Windows removes these automatically)
-            return sanitized.TrimEnd('.', ' ');
+            sanitized = sanitized.TrimEnd('.', ' ');
+            return string.IsNullOrEmpty(sanitized) ? "Unknown" : sanitized;
         }
 
         /// <summary>

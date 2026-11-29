@@ -128,12 +128,23 @@ namespace Rapr.Utils
                         continue;
                     }
 
+                    string driverClass = ((string)driver.Element("ClassName"))?.Trim();
+                    string classGuidText = ((string)driver.Element("ClassGuid"))?.Trim();
+                    if (!string.IsNullOrEmpty(classGuidText) && Guid.TryParse(classGuidText, out Guid classGuid))
+                    {
+                        string classDescription = ConfigManager.GetClassProperty<string>(classGuid, DeviceHelper.DEVPKEY_DeviceClass_Name);
+                        if (!string.IsNullOrEmpty(classDescription))
+                        {
+                            driverClass = classDescription;
+                        }
+                    }
+
                     DriverStoreEntry entry = new DriverStoreEntry
                     {
                         DriverPublishedName = publishedName.Trim(),
                         DriverInfName = ((string)driver.Element("OriginalName"))?.Trim(),
                         DriverPkgProvider = ((string)driver.Element("ProviderName"))?.Trim(),
-                        DriverClass = ((string)driver.Element("ClassName"))?.Trim(),
+                        DriverClass = driverClass,
                         DriverSignerName = ((string)driver.Element("SignerName"))?.Trim(),
                     };
 

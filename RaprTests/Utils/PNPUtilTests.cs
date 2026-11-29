@@ -1158,7 +1158,16 @@ oem47.inf
             Assert.AreEqual("oem182.inf", entries[0].DriverPublishedName);
             Assert.AreEqual("alderlakedmasecextension.inf", entries[0].DriverInfName);
             Assert.AreEqual("INTEL", entries[0].DriverPkgProvider);
-            Assert.AreEqual("Extension", entries[0].DriverClass);
+            var getClassProperty = typeof(PnpUtil).Assembly
+                .GetType("Rapr.Utils.ConfigManager")
+                .GetMethod("GetClassProperty", BindingFlags.Static | BindingFlags.NonPublic)
+                .MakeGenericMethod(typeof(string));
+            var devPropKeyType = typeof(PnpUtil).Assembly.GetType("Rapr.Utils.DeviceHelper");
+            object classKey = devPropKeyType.GetField("DEVPKEY_DeviceClass_Name", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
+            string expectedExtClass = (string)getClassProperty.Invoke(
+                null,
+                new object[] { new Guid("{e2f84ce7-8efa-411c-aa69-97454ca4cb57}"), classKey }) ?? "Extension";
+            Assert.AreEqual(expectedExtClass, entries[0].DriverClass);
             Assert.AreEqual(new Guid("{aaa2e5d0-bba2-4900-95b4-fee1e274e6fe}"), entries[0].DriverExtensionId);
             Assert.AreEqual(new DateTime(1968, 7, 18), entries[0].DriverDate);
             Assert.AreEqual(new Version(10, 1, 45, 9), entries[0].DriverVersion);
