@@ -1592,6 +1592,30 @@ namespace Rapr.Tests
             });
         }
 
+        [TestMethod]
+        public void ExportPauseController_PausesUntilConfirmedOrResumed()
+        {
+            var controllerType = typeof(DSEForm).GetNestedType("ExportPauseController", BindingFlags.NonPublic);
+            bool userWantsStop = false;
+            var controller = Activator.CreateInstance(controllerType, (Func<bool>)(() => userWantsStop));
+            var requestPause = controllerType.GetMethod("RequestPause");
+            var waitIfPause = controllerType.GetMethod("WaitIfPauseRequested");
+            Action<Action> directInvoke = action => action();
+
+            // Not paused -> returns false immediately
+            Assert.IsFalse((bool)waitIfPause.Invoke(controller, new object[] { directInvoke }));
+
+            // Pause requested, user says No -> returns false and clears pending prompt
+            requestPause.Invoke(controller, null);
+            Assert.IsFalse((bool)waitIfPause.Invoke(controller, new object[] { directInvoke }));
+            Assert.IsFalse((bool)waitIfPause.Invoke(controller, new object[] { directInvoke }));
+
+            // Pause requested, user says Yes -> returns true
+            userWantsStop = true;
+            requestPause.Invoke(controller, null);
+            Assert.IsTrue((bool)waitIfPause.Invoke(controller, new object[] { directInvoke }));
+        }
+
         private static DriverStoreEntry CreateDriver(string infName, int version)
         {
             return new DriverStoreEntry

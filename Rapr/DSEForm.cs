@@ -36,6 +36,8 @@ namespace Rapr
         private int progressGeneration;
         private ToolStripButton btnStopExport;
         private CancellationTokenSource exportCts;
+        private ExportPauseController exportPauseController;
+        private bool canPauseBetweenDrivers;
         private bool isConfirmingStopExport;
 
         private HashSet<DriverStoreEntry> driversWithNewerDate = new HashSet<DriverStoreEntry>();
@@ -2270,10 +2272,14 @@ namespace Rapr
             }
         }
 
-        private CancellationToken BeginExportCancellation()
+        private CancellationToken BeginExportCancellation(bool pauseBetweenDrivers)
         {
             this.exportCts?.Dispose();
             this.exportCts = new CancellationTokenSource();
+            this.canPauseBetweenDrivers = pauseBetweenDrivers;
+            this.exportPauseController = pauseBetweenDrivers
+                ? new ExportPauseController(this.ConfirmStopExportOnUiThread)
+                : null;
 
             if (this.btnStopExport != null)
             {
@@ -2292,6 +2298,8 @@ namespace Rapr
                 this.btnStopExport.Enabled = true;
             }
 
+            this.canPauseBetweenDrivers = false;
+            this.exportPauseController = null;
             this.exportCts?.Dispose();
             this.exportCts = null;
         }
@@ -2301,6 +2309,32 @@ namespace Rapr
             if (this.exportCts == null || this.exportCts.IsCancellationRequested || this.isConfirmingStopExport)
             {
                 return;
+            }
+
+            if (this.canPauseBetweenDrivers && this.exportPauseController != null)
+            {
+                if (this.exportPauseController.IsStopPromptPending)
+                {
+                    return;
+                }
+
+                this.exportPauseController.RequestPause();
+                if (this.btnStopExport != null)
+                {
+                    this.btnStopExport.Enabled = false;
+                }
+
+                return;
+            }
+
+            this.ConfirmStopExportOnUiThread();
+        }
+
+        private bool ConfirmStopExportOnUiThread()
+        {
+            if (this.exportCts == null || this.exportCts.IsCancellationRequested || this.isConfirmingStopExport)
+            {
+                return this.exportCts?.IsCancellationRequested == true;
             }
 
             this.isConfirmingStopExport = true;
@@ -2323,11 +2357,102 @@ namespace Rapr
 
                     this.progressGeneration++;
                     this.ShowStatus(Status.Warning, Language.Status_Export_Cancelling);
+                    return true;
                 }
+
+                if (this.btnStopExport != null && this.exportCts != null && !this.exportCts.IsCancellationRequested)
+                {
+                    this.btnStopExport.Enabled = true;
+                }
+
+                return false;
             }
             finally
             {
                 this.isConfirmingStopExport = false;
+            }
+        }
+
+        private void InvokeOnUiThread(Action action)
+        {
+            Control marshalingControl = this.lblStatus?.GetCurrentParent();
+            if (marshalingControl != null && marshalingControl.IsHandleCreated)
+            {
+                marshalingControl.BeginInvoke(action);
+                return;
+            }
+
+            action();
+        }
+
+        private sealed class ExportPauseController
+        {
+            private readonly Func<bool> confirmStopOnUiThread;
+            private readonly object syncLock = new object();
+            private TaskCompletionSource<bool> pendingConfirmation;
+
+            public ExportPauseController(Func<bool> confirmStopOnUiThread)
+            {
+                this.confirmStopOnUiThread = confirmStopOnUiThread;
+            }
+
+            public bool IsStopPromptPending
+            {
+                get
+                {
+                    lock (this.syncLock)
+                    {
+                        return this.pendingConfirmation != null;
+                    }
+                }
+            }
+
+            public void RequestPause()
+            {
+                lock (this.syncLock)
+                {
+                    if (this.pendingConfirmation == null)
+                    {
+                        this.pendingConfirmation = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                    }
+                }
+            }
+
+            public bool WaitIfPauseRequested(Action<Action> invokeOnUiThread)
+            {
+                TaskCompletionSource<bool> tcs;
+                lock (this.syncLock)
+                {
+                    tcs = this.pendingConfirmation;
+                }
+
+                if (tcs == null)
+                {
+                    return false;
+                }
+
+                invokeOnUiThread(() =>
+                {
+                    bool shouldStop = false;
+                    try
+                    {
+                        shouldStop = this.confirmStopOnUiThread();
+                    }
+                    finally
+                    {
+                        lock (this.syncLock)
+                        {
+                            if (ReferenceEquals(this.pendingConfirmation, tcs))
+                            {
+                                this.pendingConfirmation = null;
+                            }
+                        }
+
+                        tcs.TrySetResult(shouldStop);
+                    }
+                });
+
+                return tcs.Task.GetAwaiter().GetResult();
             }
         }
 
@@ -2343,7 +2468,7 @@ namespace Rapr
                     try
                     {
                         this.StartOperation();
-                        CancellationToken cancellationToken = this.BeginExportCancellation();
+                        CancellationToken cancellationToken = this.BeginExportCancellation(this.driverStore.SupportExportDriver);
                         this.ShowStatus(Status.Normal, Language.Status_Exporting_All_Drivers);
 
                         bool result = await this.ExportAllDriversToPathCore(dialog.FileName, cancellationToken).ConfigureAwait(true);
@@ -2390,6 +2515,8 @@ namespace Rapr
                 .ThenByColumnName(this.lstDriverStoreEntries.SecondarySortColumn?.AspectName, this.lstDriverStoreEntries.SecondarySortOrder == SortOrder.Ascending)
                 .ToList();
 
+            var pauseController = this.exportPauseController;
+
             (bool allSucceeded, List<string> failedKeys) = await Task.Run(() =>
             {
                 var failed = new List<string>();
@@ -2410,7 +2537,8 @@ namespace Rapr
 
                 foreach (DriverStoreEntry entry in driverStoreEntries)
                 {
-                    if (cancellationToken.IsCancellationRequested)
+                    if (cancellationToken.IsCancellationRequested
+                        || (pauseController != null && pauseController.WaitIfPauseRequested(this.InvokeOnUiThread)))
                     {
                         break;
                     }
@@ -2563,7 +2691,8 @@ namespace Rapr
                 if (driverStoreEntries?.Count > 0)
                 {
                     this.StartOperation();
-                    CancellationToken cancellationToken = this.BeginExportCancellation();
+                    CancellationToken cancellationToken = this.BeginExportCancellation(pauseBetweenDrivers: true);
+                    var pauseController = this.exportPauseController;
                     this.failedDriverKeys.Clear();
                     this.lstDriverStoreEntries.Refresh();
 
@@ -2577,7 +2706,8 @@ namespace Rapr
 
                         foreach (DriverStoreEntry entry in driverStoreEntries)
                         {
-                            if (cancellationToken.IsCancellationRequested)
+                            if (cancellationToken.IsCancellationRequested
+                                || (pauseController != null && pauseController.WaitIfPauseRequested(this.InvokeOnUiThread)))
                             {
                                 break;
                             }

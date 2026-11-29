@@ -542,14 +542,32 @@ namespace JR.Utils.GUI.Forms
             /// <param name="owner">The owner.</param>
             private static void SetDialogStartPosition(FlexibleMessageBoxForm flexibleMessageBoxForm, IWin32Window owner)
             {
-                //If no owner given: Center on current screen
-                if (owner == null)
+                flexibleMessageBoxForm.StartPosition = FormStartPosition.Manual;
+
+                Rectangle targetBounds;
+                Rectangle workingArea;
+
+                if (owner is Control ownerControl)
                 {
-                    var screen = Screen.FromPoint(Cursor.Position);
-                    flexibleMessageBoxForm.StartPosition = FormStartPosition.Manual;
-                    flexibleMessageBoxForm.Left = screen.Bounds.Left + screen.Bounds.Width / 2 - flexibleMessageBoxForm.Width / 2;
-                    flexibleMessageBoxForm.Top = screen.Bounds.Top + screen.Bounds.Height / 2 - flexibleMessageBoxForm.Height / 2;
+                    Form ownerForm = ownerControl.FindForm() ?? ownerControl as Form;
+                    targetBounds = ownerForm != null
+                        ? ownerForm.Bounds
+                        : ownerControl.RectangleToScreen(ownerControl.ClientRectangle);
+                    workingArea = Screen.FromControl(ownerControl).WorkingArea;
                 }
+                else
+                {
+                    workingArea = Screen.FromPoint(Cursor.Position).WorkingArea;
+                    targetBounds = workingArea;
+                }
+
+                int left = targetBounds.Left + (targetBounds.Width - flexibleMessageBoxForm.Width) / 2;
+                int top = targetBounds.Top + (targetBounds.Height - flexibleMessageBoxForm.Height) / 2;
+
+                left = Math.Max(workingArea.Left, Math.Min(left, workingArea.Right - flexibleMessageBoxForm.Width));
+                top = Math.Max(workingArea.Top, Math.Min(top, workingArea.Bottom - flexibleMessageBoxForm.Height));
+
+                flexibleMessageBoxForm.Location = new Point(left, top);
             }
 
             /// <summary>
@@ -607,24 +625,52 @@ namespace JR.Utils.GUI.Forms
                     Math.Max(minWidth, measuredTextWidth + marginWidth),
                     Math.Max(minHeight, textHeight + marginHeight));
 
-                LayoutVisibleButtons(flexibleMessageBoxForm);
+                int buttonRowTop = LayoutVisibleButtons(flexibleMessageBoxForm);
+                LayoutContentArea(flexibleMessageBoxForm, buttonRowTop, textHeight);
             }
 
-            private static void LayoutVisibleButtons(FlexibleMessageBoxForm form)
+            private static void LayoutContentArea(FlexibleMessageBoxForm form, int buttonRowTop, int measuredTextHeight)
+            {
+                int panelGap = form.LogicalToDeviceUnits(8);
+                int panelHeight = Math.Max(0, buttonRowTop - panelGap - form.tableLayoutPanel1.Top);
+                form.tableLayoutPanel1.AutoSize = false;
+                form.tableLayoutPanel1.Size = new Size(form.ClientSize.Width, panelHeight);
+
+                if (form.pictureBoxForIcon.Visible)
+                {
+                    form.pictureBoxForIcon.Anchor = AnchorStyles.None;
+                }
+
+                int availableTextHeight = Math.Max(form.LogicalToDeviceUnits(20), panelHeight - form.LogicalToDeviceUnits(16));
+                if (measuredTextHeight <= availableTextHeight)
+                {
+                    form.richTextBoxMessage.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+                    form.richTextBoxMessage.Height = Math.Max(form.LogicalToDeviceUnits(20), measuredTextHeight);
+                }
+                else
+                {
+                    form.richTextBoxMessage.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+                }
+            }
+
+            private static int LayoutVisibleButtons(FlexibleMessageBoxForm form)
             {
                 var visibleButtons = new System.Collections.Generic.List<Button>();
                 if (form.button1.Visible) visibleButtons.Add(form.button1);
                 if (form.button2.Visible) visibleButtons.Add(form.button2);
                 if (form.button3.Visible) visibleButtons.Add(form.button3);
+
+                int btnHeight = form.LogicalToDeviceUnits(24);
+                int bottomMargin = form.LogicalToDeviceUnits(12);
+                int y = form.ClientSize.Height - bottomMargin - btnHeight;
+
                 if (visibleButtons.Count == 0)
                 {
-                    return;
+                    return y;
                 }
 
                 int minBtnWidth = form.LogicalToDeviceUnits(75);
-                int btnHeight = form.LogicalToDeviceUnits(24);
                 int btnGap = form.LogicalToDeviceUnits(12);
-                int bottomMargin = form.LogicalToDeviceUnits(12);
 
                 int uniformWidth = minBtnWidth;
                 foreach (Button btn in visibleButtons)
@@ -639,7 +685,6 @@ namespace JR.Utils.GUI.Forms
 
                 int totalRowWidth = (visibleButtons.Count * uniformWidth) + ((visibleButtons.Count - 1) * btnGap);
                 int startX = Math.Max(form.LogicalToDeviceUnits(12), (form.ClientSize.Width - totalRowWidth) / 2);
-                int y = form.ClientSize.Height - bottomMargin - btnHeight;
 
                 for (int i = 0; i < visibleButtons.Count; i++)
                 {
@@ -647,6 +692,8 @@ namespace JR.Utils.GUI.Forms
                     btn.Size = new Size(uniformWidth, btnHeight);
                     btn.Location = new Point(startX + (i * (uniformWidth + btnGap)), y);
                 }
+
+                return y;
             }
 
             /// <summary>
