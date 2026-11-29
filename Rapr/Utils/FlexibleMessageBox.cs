@@ -297,7 +297,6 @@ namespace JR.Utils.GUI.Forms
                 // button1
                 // 
                 this.button1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-                this.button1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
                 this.button1.AutoSize = true;
                 this.button1.DialogResult = System.Windows.Forms.DialogResult.OK;
                 this.button1.Location = new System.Drawing.Point(11, 67);
@@ -588,52 +587,95 @@ namespace JR.Utils.GUI.Forms
                 var stringRows = GetStringRows(text);
                 if (stringRows == null) return;
 
-                //Calculate margins
-                var marginWidth = flexibleMessageBoxForm.Width - flexibleMessageBoxForm.richTextBoxMessage.Width;
-                var marginHeight = flexibleMessageBoxForm.Height - flexibleMessageBoxForm.richTextBoxMessage.Height;
+                int outerPadding = flexibleMessageBoxForm.LogicalToDeviceUnits(16);
+                int iconGap = flexibleMessageBoxForm.LogicalToDeviceUnits(12);
+                int scrollbarWidthOffset = flexibleMessageBoxForm.LogicalToDeviceUnits(24);
+                int captionChromeOffset = flexibleMessageBoxForm.LogicalToDeviceUnits(96);
+                int btnHeight = flexibleMessageBoxForm.LogicalToDeviceUnits(28);
+                int btnMinWidth = flexibleMessageBoxForm.LogicalToDeviceUnits(88);
+                int btnGap = flexibleMessageBoxForm.LogicalToDeviceUnits(10);
+                int footerTopPadding = flexibleMessageBoxForm.LogicalToDeviceUnits(12);
+                int footerBottomPadding = flexibleMessageBoxForm.LogicalToDeviceUnits(14);
+                int footerHeight = footerTopPadding + btnHeight + footerBottomPadding;
 
-                //Calculate width for longest text line and caption
-                int scrollbarWidthOffset = flexibleMessageBoxForm.LogicalToDeviceUnits(28);
-                int captionChromeOffset = flexibleMessageBoxForm.LogicalToDeviceUnits(80);
-                int textHeightPadding = flexibleMessageBoxForm.LogicalToDeviceUnits(16);
-                var longestTextRowWidth = stringRows.Max(textForRow => TextRenderer.MeasureText(textForRow, FONT).Width);
-                var captionWidth = TextRenderer.MeasureText(caption ?? string.Empty, SystemFonts.CaptionFont).Width + captionChromeOffset;
-                var textWidth = Math.Max(longestTextRowWidth + scrollbarWidthOffset, captionWidth - marginWidth);
+                Size iconSize = flexibleMessageBoxForm.pictureBoxForIcon.Visible ? SystemInformation.IconSize : Size.Empty;
+                if (flexibleMessageBoxForm.pictureBoxForIcon.Visible)
+                {
+                    flexibleMessageBoxForm.pictureBoxForIcon.Size = iconSize;
+                    flexibleMessageBoxForm.pictureBoxForIcon.Margin = new Padding(0, 0, iconGap, 0);
+                }
 
-                int maxTextWidth = Math.Max(flexibleMessageBoxForm.LogicalToDeviceUnits(100), flexibleMessageBoxForm.MaximumSize.Width - marginWidth);
-                int measuredTextWidth = Math.Min(textWidth, maxTextWidth);
+                flexibleMessageBoxForm.tableLayoutPanel1.Padding = new Padding(outerPadding);
 
-                //Calculate whole text height with word wrapping at the constrained width
-                var textHeight = TextRenderer.MeasureText(
+                int nonClientWidth = flexibleMessageBoxForm.Width - flexibleMessageBoxForm.ClientSize.Width;
+                int nonClientHeight = flexibleMessageBoxForm.Height - flexibleMessageBoxForm.ClientSize.Height;
+
+                int contentChromeWidth = (2 * outerPadding) + (iconSize.Width > 0 ? iconSize.Width + iconGap : 0) + scrollbarWidthOffset;
+                int maxClientWidth = Math.Max(flexibleMessageBoxForm.LogicalToDeviceUnits(380), flexibleMessageBoxForm.MaximumSize.Width - nonClientWidth);
+                int maxClientHeight = Math.Max(flexibleMessageBoxForm.LogicalToDeviceUnits(140), flexibleMessageBoxForm.MaximumSize.Height - nonClientHeight);
+                int maxTextWidth = Math.Max(flexibleMessageBoxForm.LogicalToDeviceUnits(160), maxClientWidth - contentChromeWidth);
+
+                int longestTextRowWidth = stringRows.Max(textForRow => TextRenderer.MeasureText(textForRow, FONT).Width);
+                int captionWidth = TextRenderer.MeasureText(caption ?? string.Empty, SystemFonts.CaptionFont).Width + captionChromeOffset;
+                int desiredTextWidth = Math.Max(longestTextRowWidth, captionWidth - contentChromeWidth);
+                int measuredTextWidth = Math.Min(desiredTextWidth, maxTextWidth);
+
+                int measuredTextHeight = TextRenderer.MeasureText(
                     text,
                     FONT,
                     new Size(measuredTextWidth, int.MaxValue),
-                    TextFormatFlags.WordBreak).Height + textHeightPadding;
+                    TextFormatFlags.WordBreak).Height + flexibleMessageBoxForm.LogicalToDeviceUnits(8);
 
-                int buttonGap = flexibleMessageBoxForm.LogicalToDeviceUnits(12);
-                int visibleButtonWidth = flexibleMessageBoxForm.LogicalToDeviceUnits(24);
-                if (flexibleMessageBoxForm.button1.Visible) visibleButtonWidth += flexibleMessageBoxForm.button1.Width + buttonGap;
-                if (flexibleMessageBoxForm.button2.Visible) visibleButtonWidth += flexibleMessageBoxForm.button2.Width + buttonGap;
-                if (flexibleMessageBoxForm.button3.Visible) visibleButtonWidth += flexibleMessageBoxForm.button3.Width + buttonGap;
+                var visibleButtons = GetVisibleButtons(flexibleMessageBoxForm);
+                int uniformButtonWidth = btnMinWidth;
+                foreach (Button btn in visibleButtons)
+                {
+                    btn.AutoSize = false;
+                    int preferred = TextRenderer.MeasureText(btn.Text, btn.Font).Width + flexibleMessageBoxForm.LogicalToDeviceUnits(24);
+                    if (preferred > uniformButtonWidth)
+                    {
+                        uniformButtonWidth = preferred;
+                    }
+                }
 
-                int minWidth = Math.Max(flexibleMessageBoxForm.LogicalToDeviceUnits(320), visibleButtonWidth);
-                int minHeight = flexibleMessageBoxForm.LogicalToDeviceUnits(150);
-                flexibleMessageBoxForm.MinimumSize = new Size(minWidth, minHeight);
+                int totalButtonRowWidth = visibleButtons.Count > 0
+                    ? (visibleButtons.Count * uniformButtonWidth) + ((visibleButtons.Count - 1) * btnGap)
+                    : 0;
 
-                //Set calculated dialog size (if the calculated values exceed the maximums, they are capped by MaximumSize)
-                flexibleMessageBoxForm.Size = new Size(
-                    Math.Max(minWidth, measuredTextWidth + marginWidth),
-                    Math.Max(minHeight, textHeight + marginHeight));
+                int minClientWidth = Math.Max(flexibleMessageBoxForm.LogicalToDeviceUnits(380), totalButtonRowWidth + (2 * outerPadding));
+                int minClientHeight = flexibleMessageBoxForm.LogicalToDeviceUnits(130);
 
-                int buttonRowTop = LayoutVisibleButtons(flexibleMessageBoxForm);
-                LayoutContentArea(flexibleMessageBoxForm, buttonRowTop, textHeight);
+                int contentHeight = Math.Max(iconSize.Height, measuredTextHeight) + (2 * outerPadding);
+                int targetClientWidth = Math.Min(maxClientWidth, Math.Max(minClientWidth, measuredTextWidth + contentChromeWidth));
+                int targetClientHeight = Math.Min(maxClientHeight, Math.Max(minClientHeight, contentHeight + footerHeight));
+
+                flexibleMessageBoxForm.MinimumSize = new Size(minClientWidth + nonClientWidth, minClientHeight + nonClientHeight);
+                flexibleMessageBoxForm.ClientSize = new Size(targetClientWidth, targetClientHeight);
+
+                int buttonRowTop = LayoutVisibleButtons(
+                    flexibleMessageBoxForm,
+                    visibleButtons,
+                    uniformButtonWidth,
+                    btnHeight,
+                    btnGap,
+                    footerBottomPadding);
+                LayoutContentArea(flexibleMessageBoxForm, buttonRowTop - footerTopPadding, measuredTextHeight);
             }
 
-            private static void LayoutContentArea(FlexibleMessageBoxForm form, int buttonRowTop, int measuredTextHeight)
+            private static System.Collections.Generic.List<Button> GetVisibleButtons(FlexibleMessageBoxForm form)
             {
-                int panelGap = form.LogicalToDeviceUnits(8);
-                int panelHeight = Math.Max(0, buttonRowTop - panelGap - form.tableLayoutPanel1.Top);
+                var visibleButtons = new System.Collections.Generic.List<Button>();
+                if (form.button1.Visible) visibleButtons.Add(form.button1);
+                if (form.button2.Visible) visibleButtons.Add(form.button2);
+                if (form.button3.Visible) visibleButtons.Add(form.button3);
+                return visibleButtons;
+            }
+
+            private static void LayoutContentArea(FlexibleMessageBoxForm form, int panelBottom, int measuredTextHeight)
+            {
+                int panelHeight = Math.Max(0, panelBottom - form.tableLayoutPanel1.Top);
                 form.tableLayoutPanel1.AutoSize = false;
+                form.tableLayoutPanel1.Location = new Point(0, 0);
                 form.tableLayoutPanel1.Size = new Size(form.ClientSize.Width, panelHeight);
 
                 if (form.pictureBoxForIcon.Visible)
@@ -641,7 +683,7 @@ namespace JR.Utils.GUI.Forms
                     form.pictureBoxForIcon.Anchor = AnchorStyles.None;
                 }
 
-                int availableTextHeight = Math.Max(form.LogicalToDeviceUnits(20), panelHeight - form.LogicalToDeviceUnits(16));
+                int availableTextHeight = Math.Max(form.LogicalToDeviceUnits(20), panelHeight - form.tableLayoutPanel1.Padding.Vertical);
                 if (measuredTextHeight <= availableTextHeight)
                 {
                     form.richTextBoxMessage.Anchor = AnchorStyles.Left | AnchorStyles.Right;
@@ -653,42 +695,27 @@ namespace JR.Utils.GUI.Forms
                 }
             }
 
-            private static int LayoutVisibleButtons(FlexibleMessageBoxForm form)
+            private static int LayoutVisibleButtons(
+                FlexibleMessageBoxForm form,
+                System.Collections.Generic.List<Button> visibleButtons,
+                int uniformWidth,
+                int btnHeight,
+                int btnGap,
+                int bottomMargin)
             {
-                var visibleButtons = new System.Collections.Generic.List<Button>();
-                if (form.button1.Visible) visibleButtons.Add(form.button1);
-                if (form.button2.Visible) visibleButtons.Add(form.button2);
-                if (form.button3.Visible) visibleButtons.Add(form.button3);
-
-                int btnHeight = form.LogicalToDeviceUnits(24);
-                int bottomMargin = form.LogicalToDeviceUnits(12);
                 int y = form.ClientSize.Height - bottomMargin - btnHeight;
-
                 if (visibleButtons.Count == 0)
                 {
                     return y;
                 }
 
-                int minBtnWidth = form.LogicalToDeviceUnits(75);
-                int btnGap = form.LogicalToDeviceUnits(12);
-
-                int uniformWidth = minBtnWidth;
-                foreach (Button btn in visibleButtons)
-                {
-                    btn.AutoSize = false;
-                    int preferred = TextRenderer.MeasureText(btn.Text, btn.Font).Width + form.LogicalToDeviceUnits(24);
-                    if (preferred > uniformWidth)
-                    {
-                        uniformWidth = preferred;
-                    }
-                }
-
                 int totalRowWidth = (visibleButtons.Count * uniformWidth) + ((visibleButtons.Count - 1) * btnGap);
-                int startX = Math.Max(form.LogicalToDeviceUnits(12), (form.ClientSize.Width - totalRowWidth) / 2);
+                int startX = Math.Max(form.LogicalToDeviceUnits(16), (form.ClientSize.Width - totalRowWidth) / 2);
 
                 for (int i = 0; i < visibleButtons.Count; i++)
                 {
                     Button btn = visibleButtons[i];
+                    btn.Anchor = AnchorStyles.Bottom;
                     btn.Size = new Size(uniformWidth, btnHeight);
                     btn.Location = new Point(startX + (i * (uniformWidth + btnGap)), y);
                 }
