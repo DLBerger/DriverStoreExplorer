@@ -457,7 +457,7 @@ namespace JR.Utils.GUI.Forms
                 Rapr.Utils.DriverStoreTheme.Initialize();
                 BrightIdeasSoftware.FormTheme.Attach(this, prepareFirstFrame: true, customizeControl: (control, palette) =>
                 {
-                    if (control is RichTextBox || control is TableLayoutPanel)
+                    if (control is RichTextBox || control is Panel)
                     {
                         control.BackColor = palette.Dark || palette.HighContrast ? palette.ControlColor : palette.WindowColor;
                     }
