@@ -552,6 +552,21 @@ Continue selecting drivers?</value>
   <data name="Menu_Options_OnlyExportBareDriver" xml:space="preserve">
     <value>Only export bare driver</value>
   </data>
+  <data name="Button_Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="Message_Confirm_Stop_Export" xml:space="preserve">
+    <value>Stop export?</value>
+  </data>
+  <data name="Message_Title_Stop_Export" xml:space="preserve">
+    <value>Stop export</value>
+  </data>
+  <data name="Status_Export_Cancelling" xml:space="preserve">
+    <value>Stopping export...</value>
+  </data>
+  <data name="Message_Export_Cancelled" xml:space="preserve">
+    <value>Driver package export was stopped.</value>
+  </data>
   <data name="Menu_Options_ShowDetailsPane" xml:space="preserve">
     <value>Show Details Pane</value>
   </data>

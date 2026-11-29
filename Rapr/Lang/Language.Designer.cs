@@ -694,6 +694,51 @@ namespace Rapr.Lang {
                 return ResourceManager.GetString("Menu_Options_OnlyExportBareDriver", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stop.
+        /// </summary>
+        public static string Button_Stop {
+            get {
+                return ResourceManager.GetString("Button_Stop", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stop export?.
+        /// </summary>
+        public static string Message_Confirm_Stop_Export {
+            get {
+                return ResourceManager.GetString("Message_Confirm_Stop_Export", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stop export.
+        /// </summary>
+        public static string Message_Title_Stop_Export {
+            get {
+                return ResourceManager.GetString("Message_Title_Stop_Export", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stopping export....
+        /// </summary>
+        public static string Status_Export_Cancelling {
+            get {
+                return ResourceManager.GetString("Status_Export_Cancelling", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Driver package export was stopped..
+        /// </summary>
+        public static string Message_Export_Cancelled {
+            get {
+                return ResourceManager.GetString("Message_Export_Cancelled", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Use PnpUtil.

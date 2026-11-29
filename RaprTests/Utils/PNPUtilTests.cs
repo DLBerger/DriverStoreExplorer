@@ -1223,6 +1223,7 @@ oem47.inf
         }
 
         [TestMethod]
+        [DoNotParallelize]
         public void GetUniqueExportFolderPathCreatesUniqueSubfolders()
         {
             var settings = (System.Configuration.ApplicationSettingsBase)typeof(DriverStoreEntry).Assembly

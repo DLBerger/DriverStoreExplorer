@@ -708,6 +708,7 @@ namespace JR.Utils.GUI.Forms
                         flexibleMessageBoxForm.button3.Text = flexibleMessageBoxForm.GetButtonText(ButtonID.NO);
                         flexibleMessageBoxForm.button3.DialogResult = DialogResult.No;
 
+                        flexibleMessageBoxForm.CancelButton = flexibleMessageBoxForm.button3;
                         flexibleMessageBoxForm.ControlBox = false;
                         break;
 

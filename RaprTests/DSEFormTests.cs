@@ -1468,6 +1468,7 @@ namespace Rapr.Tests
         }
 
         [TestMethod]
+        [DoNotParallelize]
         public void DismModeForcesOnlyExportBareDriverCheckedAndDisabled()
         {
             var settings = (ApplicationSettingsBase)typeof(DSEForm).Assembly
@@ -1524,6 +1525,43 @@ namespace Rapr.Tests
                     Assert.IsFalse(cbSelectedOnly.Checked);
                     Assert.AreEqual(string.Empty, tbSearch.Text);
                     Assert.IsNull(list.ModelFilter);
+                }
+            });
+        }
+
+        [TestMethod]
+        public void ExportAllDriversToPath_StopsExportingWhenCancelled()
+        {
+            WithOperationForm((form, list) =>
+            {
+                var first = CreateDriver("first.inf", 1);
+                first.DriverPublishedName = "oem1.inf";
+                var second = CreateDriver("second.inf", 1);
+                second.DriverPublishedName = "oem2.inf";
+
+                using (var cts = new System.Threading.CancellationTokenSource())
+                {
+                    var store = new CancellingExportTestDriverStore(new[] { first, second }, cts);
+                    SetField(form, "driverStore", store);
+
+                    var method = typeof(DSEForm).GetMethod(
+                        "ExportAllDriversToPathCore",
+                        BindingFlags.Instance | BindingFlags.NonPublic,
+                        null,
+                        new[] { typeof(string), typeof(System.Threading.CancellationToken) },
+                        null);
+
+                    var task = (Task<bool>)method.Invoke(form, new object[] { @"C:\TestExportStop", cts.Token });
+
+                    var timeout = Stopwatch.StartNew();
+                    while (!task.IsCompleted)
+                    {
+                        Application.DoEvents();
+                        Assert.IsTrue(timeout.Elapsed < TimeSpan.FromSeconds(10), "ExportAllDriversToPath did not complete.");
+                    }
+
+                    task.GetAwaiter().GetResult();
+                    Assert.AreEqual(1, store.ExportedCount);
                 }
             });
         }
@@ -1732,6 +1770,49 @@ namespace Rapr.Tests
 
             public bool ExportDriver(DriverStoreEntry entry, string destinationPath)
                 => !string.Equals(entry.DriverPublishedName, this.failPublishedName, StringComparison.OrdinalIgnoreCase);
+
+            public bool ExportAllDrivers(string destinationPath) => throw new NotSupportedException();
+        }
+
+        private sealed class CancellingExportTestDriverStore : IDriverStore
+        {
+            private readonly List<DriverStoreEntry> entries;
+            private readonly System.Threading.CancellationTokenSource cts;
+
+            public CancellingExportTestDriverStore(IEnumerable<DriverStoreEntry> entries, System.Threading.CancellationTokenSource cts)
+            {
+                this.entries = entries.ToList();
+                this.cts = cts;
+            }
+
+            public int ExportedCount { get; private set; }
+
+            public DriverStoreType Type => DriverStoreType.Online;
+
+            public string OfflineStoreLocation => null;
+
+            public bool SupportAddInstall => false;
+
+            public bool SupportForceDeletion => false;
+
+            public bool SupportDeviceNameColumn => true;
+
+            public bool SupportExportDriver => true;
+
+            public bool SupportExportAllDrivers => true;
+
+            public List<DriverStoreEntry> EnumeratePackages() => this.entries;
+
+            public bool DeleteDriver(DriverStoreEntry entry, bool forceDelete) => throw new NotSupportedException();
+
+            public AddDriverResult AddDriver(string path, bool install) => throw new NotSupportedException();
+
+            public bool ExportDriver(DriverStoreEntry entry, string destinationPath)
+            {
+                this.ExportedCount++;
+                this.cts.Cancel();
+                return true;
+            }
 
             public bool ExportAllDrivers(string destinationPath) => throw new NotSupportedException();
         }

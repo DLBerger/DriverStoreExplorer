@@ -281,6 +281,7 @@ ProviderName=""{provider}""
         }
 
         [TestMethod]
+        [DoNotParallelize]
         [DataRow(true)]
         [DataRow(false)]
         public void ExportDriver_CopiesPackageToDestination(bool bareDriverOnly)
@@ -322,6 +323,7 @@ ProviderName=""{provider}""
         }
 
         [TestMethod]
+        [DoNotParallelize]
         [DataRow(true)]
         [DataRow(false)]
         public void ExportAllDrivers_CopiesAllPackagesToDestination(bool bareDriverOnly)

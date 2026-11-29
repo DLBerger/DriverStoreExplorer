@@ -34,6 +34,9 @@ namespace Rapr
         private Color savedForeColor;
         private bool operationInProgress;
         private int progressGeneration;
+        private ToolStripButton btnStopExport;
+        private CancellationTokenSource exportCts;
+        private bool isConfirmingStopExport;
 
         private HashSet<DriverStoreEntry> driversWithNewerDate = new HashSet<DriverStoreEntry>();
         private HashSet<DriverStoreEntry> unusedDriversToReview = new HashSet<DriverStoreEntry>();
@@ -130,7 +133,10 @@ namespace Rapr
             this.Icon = DSEFormHelper.ExtractAssociatedIcon(Application.ExecutablePath);
             this.BuildLanguageMenu();
             this.SetupOptionsMenu();
+            this.SetupStatusStripStopButton();
             this.SetupDetailsPane();
+            this.KeyPreview = true;
+            this.KeyDown += this.DSEForm_KeyDown;
             DriverStoreTheme.Attach(this, this.ApplyTheme);
 
             this.lstDriverStoreEntries.PrimarySortColumn = this.driverClassColumn;
@@ -187,6 +193,9 @@ namespace Rapr
                     this.searchDebounceTimer = null;
                     timer.Dispose();
                 }
+
+                this.exportCts?.Dispose();
+                this.exportCts = null;
             }
 
             base.Dispose(disposing);
@@ -2055,6 +2064,7 @@ namespace Rapr
         {
             this.operationInProgress = false;
             this.progressGeneration++;
+            this.EndExportCancellation();
             this.toolStripProgressBar1.Visible = false;
             this.lstDriverStoreEntries.Enabled = true;
             this.buttonEnumerate.Enabled = true;
@@ -2225,6 +2235,102 @@ namespace Rapr
             }
         }
 
+        private void SetupStatusStripStopButton()
+        {
+            this.btnStopExport = new ToolStripButton
+            {
+                Name = "btnStopExport",
+                Text = Language.Button_Stop,
+                DisplayStyle = ToolStripItemDisplayStyle.Text,
+                Visible = false,
+            };
+            this.btnStopExport.Click += (sender, e) => this.RequestStopExport();
+
+            int progressIndex = this.statusStrip1.Items.IndexOf(this.toolStripProgressBar1);
+            if (progressIndex >= 0)
+            {
+                this.statusStrip1.Items.Insert(progressIndex + 1, this.btnStopExport);
+            }
+            else
+            {
+                this.statusStrip1.Items.Add(this.btnStopExport);
+            }
+        }
+
+        private void DSEForm_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Escape
+                && this.exportCts != null
+                && !this.exportCts.IsCancellationRequested
+                && !this.isConfirmingStopExport)
+            {
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+                this.RequestStopExport();
+            }
+        }
+
+        private CancellationToken BeginExportCancellation()
+        {
+            this.exportCts?.Dispose();
+            this.exportCts = new CancellationTokenSource();
+
+            if (this.btnStopExport != null)
+            {
+                this.btnStopExport.Enabled = true;
+                this.btnStopExport.Visible = true;
+            }
+
+            return this.exportCts.Token;
+        }
+
+        private void EndExportCancellation()
+        {
+            if (this.btnStopExport != null)
+            {
+                this.btnStopExport.Visible = false;
+                this.btnStopExport.Enabled = true;
+            }
+
+            this.exportCts?.Dispose();
+            this.exportCts = null;
+        }
+
+        private void RequestStopExport()
+        {
+            if (this.exportCts == null || this.exportCts.IsCancellationRequested || this.isConfirmingStopExport)
+            {
+                return;
+            }
+
+            this.isConfirmingStopExport = true;
+            try
+            {
+                DialogResult result = this.ShowMessageBox(
+                    Language.Message_Confirm_Stop_Export,
+                    Language.Message_Title_Stop_Export,
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button1);
+
+                if (result == DialogResult.Yes && this.exportCts != null && !this.exportCts.IsCancellationRequested)
+                {
+                    this.exportCts.Cancel();
+                    if (this.btnStopExport != null)
+                    {
+                        this.btnStopExport.Enabled = false;
+                    }
+
+                    this.progressGeneration++;
+                    this.ShowStatus(Status.Warning, Language.Status_Export_Cancelling);
+                }
+            }
+            finally
+            {
+                this.isConfirmingStopExport = false;
+            }
+        }
+
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Any failure is logged and shown to the user instead of ending the app.")]
         private async void ButtonExportAllDrivers_Click(object sender, EventArgs e)
         {
@@ -2237,11 +2343,16 @@ namespace Rapr
                     try
                     {
                         this.StartOperation();
+                        CancellationToken cancellationToken = this.BeginExportCancellation();
                         this.ShowStatus(Status.Normal, Language.Status_Exporting_All_Drivers);
 
-                        bool result = await this.ExportAllDriversToPath(dialog.FileName).ConfigureAwait(true);
+                        bool result = await this.ExportAllDriversToPathCore(dialog.FileName, cancellationToken).ConfigureAwait(true);
 
-                        if (result)
+                        if (cancellationToken.IsCancellationRequested)
+                        {
+                            this.ShowStatus(Status.Warning, Language.Message_Export_Cancelled);
+                        }
+                        else if (result)
                         {
                             this.unusedDriversToReview.Clear();
                             this.ShowStatus(Status.Success, Language.Message_Export_All_Drivers_Success);
@@ -2263,7 +2374,12 @@ namespace Rapr
             }
         }
 
-        private async Task<bool> ExportAllDriversToPath(string destinationPath)
+        private Task<bool> ExportAllDriversToPath(string destinationPath)
+        {
+            return this.ExportAllDriversToPathCore(destinationPath, CancellationToken.None);
+        }
+
+        private async Task<bool> ExportAllDriversToPathCore(string destinationPath, CancellationToken cancellationToken)
         {
             this.failedDriverKeys.Clear();
             this.lstDriverStoreEntries.Refresh();
@@ -2273,7 +2389,10 @@ namespace Rapr
                 var failed = new List<string>();
                 if (!this.driverStore.SupportExportDriver)
                 {
-                    return (this.driverStore.ExportAllDrivers(destinationPath), failed);
+                    bool exported = this.driverStore is DismUtil dismStore
+                        ? dismStore.ExportAllDrivers(destinationPath, cancellationToken)
+                        : this.driverStore.ExportAllDrivers(destinationPath);
+                    return (exported, failed);
                 }
 
                 var driverStoreEntries = this.driverStore.EnumeratePackages();
@@ -2283,6 +2402,11 @@ namespace Rapr
 
                 foreach (DriverStoreEntry entry in driverStoreEntries)
                 {
+                    if (cancellationToken.IsCancellationRequested)
+                    {
+                        break;
+                    }
+
                     currentIndex++;
                     this.ShowDriverPackageProgress(
                         Language.Status_Exporting_Driver,
@@ -2431,6 +2555,7 @@ namespace Rapr
                 if (driverStoreEntries?.Count > 0)
                 {
                     this.StartOperation();
+                    CancellationToken cancellationToken = this.BeginExportCancellation();
                     this.failedDriverKeys.Clear();
                     this.lstDriverStoreEntries.Refresh();
 
@@ -2444,6 +2569,11 @@ namespace Rapr
 
                         foreach (DriverStoreEntry entry in driverStoreEntries)
                         {
+                            if (cancellationToken.IsCancellationRequested)
+                            {
+                                break;
+                            }
+
                             currentIndex++;
                             this.ShowDriverPackageProgress(
                                 Language.Status_Exporting_Driver,
@@ -2494,7 +2624,11 @@ namespace Rapr
                     this.failedDriverKeys.UnionWith(failedKeys);
                     this.lstDriverStoreEntries.Refresh();
 
-                    if (allSucceeded)
+                    if (cancellationToken.IsCancellationRequested)
+                    {
+                        this.ShowStatus(Status.Warning, Language.Message_Export_Cancelled);
+                    }
+                    else if (allSucceeded)
                     {
                         this.unusedDriversToReview.ExceptWith(driverStoreEntries);
                         this.ShowStatus(Status.Success, Language.Message_Export_Drivers_Success);

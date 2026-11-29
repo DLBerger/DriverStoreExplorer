@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Threading;
 
 using Microsoft.Dism;
 using Microsoft.Win32.SafeHandles;
@@ -245,8 +246,20 @@ namespace Rapr.Utils
 
         public bool ExportAllDrivers(string destinationPath)
         {
+            return this.ExportAllDrivers(destinationPath, CancellationToken.None);
+        }
+
+        public bool ExportAllDrivers(string destinationPath, CancellationToken cancellationToken)
+        {
+            const int ErrorCancelled = unchecked((int)0x800704C7);
+
             try
             {
+                if (cancellationToken.IsCancellationRequested)
+                {
+                    return false;
+                }
+
                 if (!Directory.Exists(destinationPath))
                 {
                     Directory.CreateDirectory(destinationPath);
@@ -257,13 +270,19 @@ namespace Rapr.Utils
                 try
                 {
                     using (DismSession session = this.GetSession())
-                    using (SafeWaitHandle safeWaitHandle = new SafeWaitHandle(IntPtr.Zero, false))
+                    using (var cancelEvent = new ManualResetEvent(false))
+                    using (cancellationToken.Register(() => cancelEvent.Set()))
                     {
-                        int hresult = NativeMethods._DismExportDriver(session, destinationPath, safeWaitHandle, null, IntPtr.Zero);
+                        int hresult = NativeMethods._DismExportDriver(session, destinationPath, cancelEvent.SafeWaitHandle, null, IntPtr.Zero);
 
                         if (hresult == unchecked((int)0x80070006))
                         {
                             hresult = NativeMethods._DismExportDriver(session, destinationPath);
+                        }
+
+                        if (hresult == ErrorCancelled || cancellationToken.IsCancellationRequested)
+                        {
+                            return false;
                         }
 
                         if (hresult != 0 && hresult != 1)
