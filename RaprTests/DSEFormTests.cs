@@ -463,7 +463,7 @@ namespace Rapr.Tests
 
                 SetField(form, "driverStore", new PnpUtil());
                 Invoke(form, "EndOperation");
-                Assert.IsFalse(IsActionEnabled(form, "buttonExportAllDrivers"));
+                Assert.AreEqual(DSEFormHelper.IsWin11OrNewer, IsActionEnabled(form, "buttonExportAllDrivers"));
             });
         }
 
@@ -1417,6 +1417,13 @@ namespace Rapr.Tests
                 var task = (Task<bool>)typeof(DSEForm)
                     .GetMethod("ExportAllDriversToPath", BindingFlags.Instance | BindingFlags.NonPublic)
                     .Invoke(form, new object[] { @"C:\TestExportAll" });
+
+                var timeout = Stopwatch.StartNew();
+                while (!task.IsCompleted)
+                {
+                    Application.DoEvents();
+                    Assert.IsTrue(timeout.Elapsed < TimeSpan.FromSeconds(10), "ExportAllDriversToPath did not complete.");
+                }
 
                 bool result = task.GetAwaiter().GetResult();
 

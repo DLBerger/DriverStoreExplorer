@@ -1127,5 +1127,90 @@ oem47.inf
             // DriverSignerName is not always available in this sample
             // Assert.IsTrue(entries.All(e => !string.IsNullOrEmpty(e.DriverSignerName)));
         }
+
+        [TestMethod]
+        public void ParseWin11PnpUtilXmlEnumerateResultTest()
+        {
+            const string xml = @"<?xml version=""1.0"" encoding=""utf-8""?>
+<PnpUtil Version=""10.0.26300"" Command=""/enum-drivers /format xml"">
+    <Driver DriverName=""oem182.inf"">
+        <OriginalName>alderlakedmasecextension.inf</OriginalName>
+        <ProviderName>INTEL</ProviderName>
+        <ClassName>Extension</ClassName>
+        <ClassGuid>{e2f84ce7-8efa-411c-aa69-97454ca4cb57}</ClassGuid>
+        <ExtensionId>{aaa2e5d0-bba2-4900-95b4-fee1e274e6fe}</ExtensionId>
+        <DriverVersion>07/18/1968 10.1.45.9</DriverVersion>
+        <SignerName>Microsoft Windows Hardware Compatibility Publisher</SignerName>
+    </Driver>
+    <Driver DriverName=""oem199.inf"">
+        <OriginalName>alderlakepch-nsystem.inf</OriginalName>
+        <ProviderName>INTEL</ProviderName>
+        <ClassName>System</ClassName>
+        <ClassGuid>{4d36e97d-e325-11ce-bfc1-08002be10318}</ClassGuid>
+        <DriverVersion>07/18/1968 10.1.50.8</DriverVersion>
+    </Driver>
+</PnpUtil>";
+
+            List<DriverStoreEntry> entries = PnpUtil.ParsePnpUtilXmlEnumerateResult(xml);
+
+            Assert.HasCount(2, entries);
+
+            Assert.AreEqual("oem182.inf", entries[0].DriverPublishedName);
+            Assert.AreEqual("alderlakedmasecextension.inf", entries[0].DriverInfName);
+            Assert.AreEqual("INTEL", entries[0].DriverPkgProvider);
+            Assert.AreEqual("Extension", entries[0].DriverClass);
+            Assert.AreEqual(new Guid("{aaa2e5d0-bba2-4900-95b4-fee1e274e6fe}"), entries[0].DriverExtensionId);
+            Assert.AreEqual(new DateTime(1968, 7, 18), entries[0].DriverDate);
+            Assert.AreEqual(new Version(10, 1, 45, 9), entries[0].DriverVersion);
+            Assert.AreEqual("Microsoft Windows Hardware Compatibility Publisher", entries[0].DriverSignerName);
+
+            Assert.AreEqual("oem199.inf", entries[1].DriverPublishedName);
+            Assert.AreEqual("alderlakepch-nsystem.inf", entries[1].DriverInfName);
+            Assert.AreEqual(Guid.Empty, entries[1].DriverExtensionId);
+            Assert.IsNull(entries[1].DriverSignerName);
+        }
+
+        [TestMethod]
+        public void ParseWin11PnpUtilXmlHandlesEmptyAndInvalidXml()
+        {
+            Assert.HasCount(0, PnpUtil.ParsePnpUtilXmlEnumerateResult(null));
+            Assert.HasCount(0, PnpUtil.ParsePnpUtilXmlEnumerateResult("   "));
+            Assert.HasCount(0, PnpUtil.ParsePnpUtilXmlEnumerateResult("<not-closed"));
+        }
+
+        [TestMethod]
+        [DataRow(PnpUtil.PnpUtilOption.Enumerate, null, null, true, "/enum-drivers /format xml")]
+        [DataRow(PnpUtil.PnpUtilOption.Enumerate, null, null, false, "/e")]
+        [DataRow(PnpUtil.PnpUtilOption.Delete, "oem1.inf", null, true, "/delete-driver \"oem1.inf\"")]
+        [DataRow(PnpUtil.PnpUtilOption.Delete, "oem1.inf", null, false, "/d oem1.inf")]
+        [DataRow(PnpUtil.PnpUtilOption.ForceDelete, "oem1.inf", null, true, "/delete-driver \"oem1.inf\" /uninstall /force")]
+        [DataRow(PnpUtil.PnpUtilOption.ForceDelete, "oem1.inf", null, false, "/f /d oem1.inf")]
+        [DataRow(PnpUtil.PnpUtilOption.Add, @"C:\Drivers\my driver.inf", null, true, "/add-driver \"my driver.inf\"")]
+        [DataRow(PnpUtil.PnpUtilOption.AddInstall, @"C:\Drivers\my driver.inf", null, true, "/add-driver \"my driver.inf\" /install")]
+        [DataRow(PnpUtil.PnpUtilOption.Export, "oem1.inf", @"C:\Backup Drivers", true, "/export-driver \"oem1.inf\" \"C:\\Backup Drivers\"")]
+        [DataRow(PnpUtil.PnpUtilOption.ExportAll, null, @"C:\Backup\", true, "/export-driver * \"C:\\Backup\\\\\"")]
+        public void BuildArgumentsSwitchesBehaviorByOsVersion(
+            PnpUtil.PnpUtilOption option,
+            string target,
+            string destinationPath,
+            bool isWin11OrNewer,
+            string expected)
+        {
+            var buildArguments = (Func<PnpUtil.PnpUtilOption, string, string, bool, string>)typeof(PnpUtil)
+                .GetMethod("BuildArguments", BindingFlags.Static | BindingFlags.NonPublic)
+                .CreateDelegate(typeof(Func<PnpUtil.PnpUtilOption, string, string, bool, string>));
+
+            Assert.AreEqual(expected, buildArguments(option, target, destinationPath, isWin11OrNewer));
+        }
+
+        [TestMethod]
+        public void PnpUtilCapabilitiesReflectOsVersion()
+        {
+            var pnpUtil = new PnpUtil();
+
+            Assert.IsTrue(DSEFormHelper.IsPnpUtilSupported);
+            Assert.AreEqual(DSEFormHelper.IsWin11OrNewer, pnpUtil.SupportExportDriver);
+            Assert.AreEqual(DSEFormHelper.IsWin11OrNewer, pnpUtil.SupportExportAllDrivers);
+        }
     }
 }

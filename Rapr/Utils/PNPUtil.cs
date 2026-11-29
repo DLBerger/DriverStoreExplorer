@@ -3,7 +3,10 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Text;
 using System.Text.RegularExpressions;
+using System.Xml;
+using System.Xml.Linq;
 
 /*** 
  * Change log:
@@ -29,9 +32,9 @@ namespace Rapr.Utils
 
         public bool SupportDeviceNameColumn => true;
 
-        public bool SupportExportDriver => false;
+        public bool SupportExportDriver => DSEFormHelper.IsWin11OrNewer;
 
-        public bool SupportExportAllDrivers => false;
+        public bool SupportExportAllDrivers => DSEFormHelper.IsWin11OrNewer;
 
         public enum PnpUtilOption
         {
@@ -39,7 +42,9 @@ namespace Rapr.Utils
             Delete,
             ForceDelete,
             Add,
-            AddInstall
+            AddInstall,
+            Export,
+            ExportAll
         };
 
         public enum ParsingState
@@ -58,10 +63,12 @@ namespace Rapr.Utils
             List<DriverStoreEntry> driverStoreEntries = new List<DriverStoreEntry>();
             string output = "";
 
-            if (PnpUtilHelper(PnpUtilOption.Enumerate, null, ref output))
+            if (PnpUtilHelper(PnpUtilOption.Enumerate, null, null, ref output, out _))
             {
                 // Parse the output
-                driverStoreEntries = ParsePnpUtilEnumerateResult(output);
+                driverStoreEntries = DSEFormHelper.IsWin11OrNewer
+                    ? ParsePnpUtilXmlEnumerateResult(output)
+                    : ParsePnpUtilEnumerateResult(output);
 
                 DriverStoreRepository repository = new DriverStoreRepository();
 
@@ -77,14 +84,20 @@ namespace Rapr.Utils
                             out string driverFolderLocation,
                             out long driverSize);
 
-                        driverStoreEntry.DriverInfName = driverInfName;
+                        if (string.IsNullOrEmpty(driverStoreEntry.DriverInfName)
+                            || !string.Equals(driverInfName, DriverStoreRepository.UnknownInfName, StringComparison.OrdinalIgnoreCase))
+                        {
+                            driverStoreEntry.DriverInfName = driverInfName;
+                        }
+
                         driverStoreEntry.DriverFolderLocation = driverFolderLocation;
                         driverStoreEntry.DriverSize = driverSize;
 
-                        if (!string.IsNullOrEmpty(driverInfName) && !string.IsNullOrEmpty(driverFolderLocation))
+                        if (!string.IsNullOrEmpty(driverStoreEntry.DriverInfName)
+                            && !string.IsNullOrEmpty(driverFolderLocation))
                         {
                             driverStoreEntry.WinPEDriver = WinPEInfDetector.DetectFromInfFile(
-                                Path.Combine(driverFolderLocation, driverInfName));
+                                Path.Combine(driverFolderLocation, driverStoreEntry.DriverInfName));
                         }
 
                         driverStoreEntries[i] = driverStoreEntry;
@@ -93,6 +106,53 @@ namespace Rapr.Utils
             }
 
             return ConfigManager.FillDeviceInfo(driverStoreEntries);
+        }
+
+        public static List<DriverStoreEntry> ParsePnpUtilXmlEnumerateResult(string xmlOutput)
+        {
+            List<DriverStoreEntry> driverStoreEntries = new List<DriverStoreEntry>();
+
+            if (string.IsNullOrWhiteSpace(xmlOutput))
+            {
+                return driverStoreEntries;
+            }
+
+            try
+            {
+                XDocument doc = XDocument.Parse(xmlOutput);
+                foreach (XElement driver in doc.Descendants("Driver"))
+                {
+                    string publishedName = (string)driver.Attribute("DriverName");
+                    if (string.IsNullOrWhiteSpace(publishedName))
+                    {
+                        continue;
+                    }
+
+                    DriverStoreEntry entry = new DriverStoreEntry
+                    {
+                        DriverPublishedName = publishedName.Trim(),
+                        DriverInfName = ((string)driver.Element("OriginalName"))?.Trim(),
+                        DriverPkgProvider = ((string)driver.Element("ProviderName"))?.Trim(),
+                        DriverClass = ((string)driver.Element("ClassName"))?.Trim(),
+                        DriverSignerName = ((string)driver.Element("SignerName"))?.Trim(),
+                    };
+
+                    string extensionId = ((string)driver.Element("ExtensionId"))?.Trim();
+                    if (!string.IsNullOrEmpty(extensionId) && Guid.TryParse(extensionId, out Guid parsedExtensionId))
+                    {
+                        entry.DriverExtensionId = parsedExtensionId;
+                    }
+
+                    entry.SetDriverDateAndVersion((string)driver.Element("DriverVersion"));
+                    driverStoreEntries.Add(entry);
+                }
+            }
+            catch (XmlException ex)
+            {
+                Trace.TraceError($"Failed to parse pnputil XML output: {ex.Message}");
+            }
+
+            return driverStoreEntries;
         }
 
         public static List<DriverStoreEntry> ParsePnpUtilEnumerateResult(string pnpUtilOutput)
@@ -263,6 +323,9 @@ namespace Rapr.Utils
             return entryValue;
         }
 
+        private const int ErrorSuccessRebootRequired = 3010;
+        private const int ErrorNoMoreItems = 259;
+
         public bool DeleteDriver(DriverStoreEntry driverStoreEntry, bool forceDelete)
         {
             if (driverStoreEntry == null)
@@ -274,18 +337,30 @@ namespace Rapr.Utils
             return PnpUtilHelper(
                 forceDelete ? PnpUtilOption.ForceDelete : PnpUtilOption.Delete,
                 driverStoreEntry.DriverPublishedName,
-                ref dummy);
+                null,
+                ref dummy,
+                out _);
         }
 
         public AddDriverResult AddDriver(string infFullPath, bool install)
         {
             string dummy = "";
-            return PnpUtilHelper(
+            if (PnpUtilHelper(
                 install ? PnpUtilOption.AddInstall : PnpUtilOption.Add,
                 infFullPath,
-                ref dummy)
-                ? AddDriverResult.Added
-                : AddDriverResult.Failed;
+                null,
+                ref dummy,
+                out int exitCode))
+            {
+                return AddDriverResult.Added;
+            }
+
+            if (DSEFormHelper.IsWin11OrNewer && exitCode == ErrorNoMoreItems)
+            {
+                return AddDriverResult.Skipped;
+            }
+
+            return AddDriverResult.Failed;
         }
         #endregion
 
@@ -294,10 +369,77 @@ namespace Rapr.Utils
             return (install ? "/i /a " : "/a ") + $"\"{Path.GetFileName(infName)}\"";
         }
 
-        private static bool PnpUtilHelper(PnpUtilOption option, string infName, ref string output)
+        private static string QuoteArgumentPath(string path)
+        {
+            if (path.EndsWith("\\", StringComparison.Ordinal))
+            {
+                return $"\"{path}\\\"";
+            }
+
+            return $"\"{path}\"";
+        }
+
+        private static string BuildArguments(PnpUtilOption option, string target, string destinationPath, bool isWin11OrNewer)
+        {
+            if (isWin11OrNewer)
+            {
+                switch (option)
+                {
+                    case PnpUtilOption.Enumerate:
+                        return "/enum-drivers /format xml";
+
+                    case PnpUtilOption.Delete:
+                        return $"/delete-driver \"{target}\"";
+
+                    case PnpUtilOption.ForceDelete:
+                        return $"/delete-driver \"{target}\" /uninstall /force";
+
+                    case PnpUtilOption.Add:
+                        return $"/add-driver \"{Path.GetFileName(target)}\"";
+
+                    case PnpUtilOption.AddInstall:
+                        return $"/add-driver \"{Path.GetFileName(target)}\" /install";
+
+                    case PnpUtilOption.Export:
+                        return $"/export-driver \"{target}\" {QuoteArgumentPath(destinationPath)}";
+
+                    case PnpUtilOption.ExportAll:
+                        return $"/export-driver * {QuoteArgumentPath(destinationPath)}";
+                }
+            }
+
+            switch (option)
+            {
+                //
+                // [jenda_] I also had problems with some arguments starting "-". "/" works fine
+                //
+                case PnpUtilOption.Enumerate:
+                    return "/e";
+
+                case PnpUtilOption.Delete:
+                    return "/d " + target;
+
+                case PnpUtilOption.ForceDelete:
+                    return "/f /d " + target;
+
+                case PnpUtilOption.Add:
+                    return GetAddArguments(target, install: false);
+
+                case PnpUtilOption.AddInstall:
+                    return GetAddArguments(target, install: true);
+
+                default:
+                    throw new NotSupportedException($"Unsupported PnpUtilOption on pre-Windows 11: {option}");
+            }
+        }
+
+        private static bool PnpUtilHelper(PnpUtilOption option, string infName, string destinationPath, ref string output, out int exitCode)
         {
             bool retVal = true;
             bool fDebugPrintOutput = false;
+            bool isWin11OrNewer = DSEFormHelper.IsWin11OrNewer;
+            exitCode = -1;
+
             //
             // Setup the process with the ProcessStartInfo class.
             //
@@ -307,39 +449,20 @@ namespace Rapr.Utils
                 UseShellExecute = false,
                 RedirectStandardOutput = true,
                 CreateNoWindow = true,
-                WindowStyle = ProcessWindowStyle.Hidden
+                WindowStyle = ProcessWindowStyle.Hidden,
+                Arguments = BuildArguments(option, infName, destinationPath, isWin11OrNewer)
             };
 
-            switch (option)
+            if (isWin11OrNewer && option == PnpUtilOption.Enumerate)
             {
-                //
-                // [jenda_] I also had problems with some arguments starting "-". "/" works fine
-                //
-                case PnpUtilOption.Enumerate:
-                    start.Arguments = "/e";
-                    break;
+                start.StandardOutputEncoding = Encoding.UTF8;
+            }
 
-                case PnpUtilOption.Delete:
-                    start.Arguments = "/d " + infName;
-                    break;
-
-                case PnpUtilOption.ForceDelete:
-                    start.Arguments = "/f /d " + infName;
-                    break;
-
-                case PnpUtilOption.Add:
-                    fDebugPrintOutput = true;
-                    start.WorkingDirectory = Path.GetDirectoryName(infName);
-                    start.Arguments = GetAddArguments(infName, install: false);
-                    Trace.TraceInformation($"[Add] workDir = {start.WorkingDirectory}, arguments = {start.Arguments}");
-                    break;
-
-                case PnpUtilOption.AddInstall:
-                    fDebugPrintOutput = true;
-                    start.WorkingDirectory = Path.GetDirectoryName(infName);
-                    start.Arguments = GetAddArguments(infName, install: true);
-                    Trace.TraceInformation($"[AddInstall] workDir = {start.WorkingDirectory}, arguments = {start.Arguments}");
-                    break;
+            if (option == PnpUtilOption.Add || option == PnpUtilOption.AddInstall)
+            {
+                fDebugPrintOutput = true;
+                start.WorkingDirectory = Path.GetDirectoryName(infName);
+                Trace.TraceInformation($"[{option}] workDir = {start.WorkingDirectory}, arguments = {start.Arguments}");
             }
 
             //
@@ -360,50 +483,69 @@ namespace Rapr.Utils
                     using (StreamReader reader = process.StandardOutput)
                     {
                         string result = reader.ReadToEnd();
+                        process.WaitForExit();
+                        exitCode = process.ExitCode;
                         output = result;
+
                         if (fDebugPrintOutput)
                         {
                             Trace.TraceInformation($"[Result_start] ---- {Environment.NewLine}{result}[----- Result_End]");
                         }
 
-                        if (option == PnpUtilOption.Delete || option == PnpUtilOption.ForceDelete)
+                        if (isWin11OrNewer)
                         {
-                            // [jenda_] Really don't know, how to recognize error without language-specific string recognition :(
-                            // [jenda_] But those errors should contain ":"
-                            if (output.Contains(":"))     //"Deleting the driver package failed"
+                            bool rebootAllowed = option == PnpUtilOption.Delete
+                                || option == PnpUtilOption.ForceDelete
+                                || option == PnpUtilOption.Add
+                                || option == PnpUtilOption.AddInstall;
+
+                            retVal = exitCode == 0 || (rebootAllowed && exitCode == ErrorSuccessRebootRequired);
+                            if (!retVal && exitCode != ErrorNoMoreItems)
                             {
-                                retVal = false;
+                                Trace.TraceError($"pnputil.exe failed for {option} (exit code {exitCode}): {result}");
                             }
                         }
-
-                        if (option == PnpUtilOption.Add || option == PnpUtilOption.AddInstall)
+                        else
                         {
-                            /* [jenda_]
-                             This regex should recognize (~) this pattern:
-                             * MS PnP blah blah
-                             * 
-                             * blah blah blah
-                             * blah blah (...)
-                             * 
-                             * blah blah:    *number*
-                             * blah blah blah:    *number*
-                             * 
-                             */
-                            Match matchResult = AddResultRegex.Match(output);
-
-                            if (matchResult.Success)    // [jenda_] regex recognized successfully
+                            if (option == PnpUtilOption.Delete || option == PnpUtilOption.ForceDelete)
                             {
-                                // [jenda_] if trying to add "0" packages or if number packages and number added packages differs
-                                if (matchResult.Groups[1].Value == "0" || matchResult.Groups[1].Value != matchResult.Groups[2].Value)
+                                // [jenda_] Really don't know, how to recognize error without language-specific string recognition :(
+                                // [jenda_] But those errors should contain ":"
+                                if (output.Contains(":"))     //"Deleting the driver package failed"
                                 {
-                                    Trace.TraceError($"Failed to add {infName}");
                                     retVal = false;
                                 }
                             }
-                            else
+
+                            if (option == PnpUtilOption.Add || option == PnpUtilOption.AddInstall)
                             {
-                                Trace.TraceError($"Unknown response while trying to add {infName}");
-                                retVal = false;
+                                /* [jenda_]
+                                 This regex should recognize (~) this pattern:
+                                 * MS PnP blah blah
+                                 * 
+                                 * blah blah blah
+                                 * blah blah (...)
+                                 * 
+                                 * blah blah:    *number*
+                                 * blah blah blah:    *number*
+                                 * 
+                                 */
+                                Match matchResult = AddResultRegex.Match(output);
+
+                                if (matchResult.Success)    // [jenda_] regex recognized successfully
+                                {
+                                    // [jenda_] if trying to add "0" packages or if number packages and number added packages differs
+                                    if (matchResult.Groups[1].Value == "0" || matchResult.Groups[1].Value != matchResult.Groups[2].Value)
+                                    {
+                                        Trace.TraceError($"Failed to add {infName}");
+                                        retVal = false;
+                                    }
+                                }
+                                else
+                                {
+                                    Trace.TraceError($"Unknown response while trying to add {infName}");
+                                    retVal = false;
+                                }
                             }
                         }
                     }
@@ -423,8 +565,51 @@ namespace Rapr.Utils
             return retVal;
         }
 
-        public bool ExportDriver(DriverStoreEntry driverStoreEntry, string destinationPath) => throw new NotSupportedException();
+        public bool ExportDriver(DriverStoreEntry driverStoreEntry, string destinationPath)
+        {
+            if (!DSEFormHelper.IsWin11OrNewer)
+            {
+                throw new NotSupportedException();
+            }
 
-        public bool ExportAllDrivers(string destinationPath) => throw new NotSupportedException();
+            if (driverStoreEntry == null)
+            {
+                throw new ArgumentNullException(nameof(driverStoreEntry));
+            }
+
+            if (string.IsNullOrWhiteSpace(destinationPath))
+            {
+                throw new ArgumentException("Destination path cannot be null or empty.", nameof(destinationPath));
+            }
+
+            if (!Directory.Exists(destinationPath))
+            {
+                Directory.CreateDirectory(destinationPath);
+            }
+
+            string output = "";
+            return PnpUtilHelper(PnpUtilOption.Export, driverStoreEntry.DriverPublishedName, destinationPath, ref output, out _);
+        }
+
+        public bool ExportAllDrivers(string destinationPath)
+        {
+            if (!DSEFormHelper.IsWin11OrNewer)
+            {
+                throw new NotSupportedException();
+            }
+
+            if (string.IsNullOrWhiteSpace(destinationPath))
+            {
+                throw new ArgumentException("Destination path cannot be null or empty.", nameof(destinationPath));
+            }
+
+            if (!Directory.Exists(destinationPath))
+            {
+                Directory.CreateDirectory(destinationPath);
+            }
+
+            string output = "";
+            return PnpUtilHelper(PnpUtilOption.ExportAll, null, destinationPath, ref output, out _);
+        }
     }
 }

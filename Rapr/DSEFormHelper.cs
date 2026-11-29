@@ -133,7 +133,7 @@ namespace Rapr
         /// <summary>
         /// Gets a value indicating whether the PnPUtil utility is supported.
         /// </summary>
-        public static bool IsPnpUtilSupported => !IsWin11OrNewer;
+        public static bool IsPnpUtilSupported => true;
 
         private const string ElevationAttemptedEnvVar = "DSE_ELEVATION_ATTEMPTED";
 
