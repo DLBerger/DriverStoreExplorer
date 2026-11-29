@@ -623,11 +623,12 @@ namespace JR.Utils.GUI.Forms
                 int desiredTextWidth = Math.Max(longestTextRowWidth, captionWidth - contentChromeWidth);
                 int measuredTextWidth = Math.Min(desiredTextWidth, maxTextWidth);
 
-                int measuredTextHeight = TextRenderer.MeasureText(
+                int exactTextHeight = TextRenderer.MeasureText(
                     text,
                     FONT,
                     new Size(measuredTextWidth, int.MaxValue),
-                    TextFormatFlags.WordBreak).Height + Scale(10, dpiScale);
+                    TextFormatFlags.WordBreak).Height;
+                int measuredTextHeight = exactTextHeight + Scale(10, dpiScale);
 
                 var visibleButtons = GetVisibleButtons(flexibleMessageBoxForm);
                 int uniformButtonWidth = btnMinWidth;
@@ -673,7 +674,7 @@ namespace JR.Utils.GUI.Forms
                         btnGap,
                         footerBottomPadding,
                         outerPadding);
-                    LayoutContentArea(flexibleMessageBoxForm, buttonRowTop - footerTopPadding, measuredTextHeight, dpiScale);
+                    LayoutContentArea(flexibleMessageBoxForm, buttonRowTop - footerTopPadding, exactTextHeight, dpiScale);
                 }
                 finally
                 {
